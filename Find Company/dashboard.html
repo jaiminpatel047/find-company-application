@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobTracker — Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+
+<body>
+
+  <div class="app-shell" id="appShell">
+
+    <div class="topbar">
+      <div class="app-icon">
+        <span class="app-name">findCampny</span>
+      </div>
+      <div class="search-bar">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="Search" id="globalSearch" oninput="onGlobalSearch()">
+      </div>
+      <div>
+        <div class="avatar" onclick="window.location.href='logout.html'" title="Sign out" style="cursor:pointer" id="userAvatar">JT</div>
+      </div>
+    </div>
+
+    <div class="body-layout">
+      <nav class="sidebar" id="sidebar">
+        <div class="nav-item active" id="nav-companies" onclick="goPage('companies')"><i class="ti ti-building" aria-hidden="true"></i>Companies</div>
+        <div class="nav-item" id="nav-applications" onclick="goPage('applications')"><i class="ti ti-send" aria-hidden="true"></i>Applications</div>
+        <div class="nav-item" id="nav-technologies" onclick="goPage('technologies')"><i class="ti ti-code" aria-hidden="true"></i>Technologies</div>
+        <div class="nav-item" id="nav-locations" onclick="goPage('locations')"><i class="ti ti-map-pin" aria-hidden="true"></i>Locations</div>
+        <div class="nav-divider"></div>
+        <div class="nav-item" id="nav-dashboard" onclick="goPage('dashboard')"><i class="ti ti-chart-bar" aria-hidden="true"></i>Dashboard</div>
+        <div class="nav-divider"></div>
+      </nav>
+
+      <main class="main">
+
+        <!-- Companies -->
+        <div class="page-wrap active" id="pg-companies">
+          <div class="section-bar">
+            <div>
+              <select class="sel-chip" id="industryFilter" onchange="filterIndustry(this.value)">
+                <option value="">All Industries</option>
+              </select>
+              <select class="sel-chip" id="cityFilter" onchange="filterCity(this.value)">
+                <option value="">All Cities</option>
+              </select>
+              <select class="sel-chip" id="areaFilter" onchange="filterArea(this.value)">
+                <option value="">All Areas</option>
+              </select>
+          </div>
+
+            <div class="section-actions">
+              <button class="btn-text" onclick="toggleView('companies')"><i class="ti ti-layout-grid" aria-hidden="true" id="viewIconC"></i></button>
+              <button class="btn-fab" id="btn-new-company" onclick="openDlg('dlg-company')"><i class="ti ti-plus" aria-hidden="true"></i> New company</button>
+            </div>
+          </div>
+          
+          <div class="page-content">
+            <div id="c-cards" class="cards-grid"></div>
+            <div class="pager" id="c-pager"></div>
+          </div>
+        </div>
+
+        <!-- Applications -->
+        <div class="page-wrap" id="pg-applications">
+          <div class="section-bar">
+             <div id="statusStrip" style="display: flex; align-items: center; justify-content: space-between;">
+                <div class="chip active" id="sf-all" onclick="filterStatus('')"><i class="ti ti-list" aria-hidden="true"></i>All</div>
+                <div class="chip" id="sf-Applied" onclick="filterStatus('Applied')">Applied</div>
+                <div class="chip" id="sf-Interview" onclick="filterStatus('Interview')">Interview</div>
+                <div class="chip" id="sf-Offered" onclick="filterStatus('Offered')">Offered</div>
+                <div class="chip" id="sf-Rejected" onclick="filterStatus('Rejected')">Rejected</div>
+                <div class="chip" id="sf-Hired" onclick="filterStatus('Hired')">Hired</div>
+          </div>
+            <div class="section-actions">
+              <select class="sel-chip" id="sortSel" onchange="renderApps()">
+                <option value="recent">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="days">Days pending</option>
+              </select>
+              <button class="btn-fab" onclick="openDlg('dlg-app')"><i class="ti ti-plus" aria-hidden="true"></i> Log
+                application</button>
+            </div>
+          </div>
+         
+          <div class="page-content">
+            <table class="list-table" id="appTableWrap">
+              <thead>
+                <tr>
+                  <th>Company / Position</th>
+                  <th style="width:100px">Applied</th>
+                  <th style="width:70px">Days</th>
+                  <th style="width:110px">Status</th>
+                  <th style="width:130px">HR Contact</th>
+                  <th style="width:90px;text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appTbody"></tbody>
+            </table>
+            <div class="pager" id="a-pager"></div>
+          </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="page-wrap" id="pg-dashboard">
+          <div class="section-bar"><span class="section-title">Dashboard</span></div>
+          <div class="page-content">
+            <div class="stats-row" id="statsRow"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div>
+                <div style="font-size:13px;font-weight:500;color:var(--g-gray-600);margin-bottom:10px">Recent
+                  applications</div>
+                <table class="list-table" style="table-layout:auto">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Position</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentTbody"></tbody>
+                </table>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:var(--g-gray-600);margin-bottom:10px">Awaiting response
+                </div>
+                <table class="list-table" style="table-layout:auto">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Status</th>
+                      <th>Days</th>
+                    </tr>
+                  </thead>
+                  <tbody id="awaitTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technologies -->
+        <div class="page-wrap" id="pg-technologies">
+          <div class="section-bar">
+             <div id="techCategoryStrip">
+            <select class="sel-chip" id="techCategoryFilter" onchange="filterTechCategory(this.value)">
+              <option value="">All Categories</option>
+              <option value="Language">Language</option>
+              <option value="Framework">Framework</option>
+              <option value="Database">Database</option>
+              <option value="Tool">Tool</option>
+              <option value="Cloud">Cloud</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+            <div class="section-actions">
+              <button class="btn-fab" onclick="openDlg('dlg-tech')"><i class="ti ti-plus" aria-hidden="true"></i> Add
+                technology</button>
+            </div>
+          </div>
+         
+          <div class="page-content">
+            <div id="tech-list"></div>
+            <div class="pager" id="tech-pager"></div>
+          </div>
+        </div>
+
+        <!-- Locations -->
+        <div class="page-wrap" id="pg-locations">
+          <div class="section-bar">
+            <span class="section-title">Locations</span>
+            <div class="section-actions">
+              <button class="btn-fab" onclick="openDlg('dlg-location')"><i class="ti ti-plus" aria-hidden="true"></i>
+                Add location</button>
+            </div>
+          </div>
+          <div class="page-content">
+            <div id="loc-list"></div>
+            <div class="pager" id="loc-pager"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ── Dialogs ─────────────────────────────────────────────────────────────── -->
+
+  <div class="overlay" id="dlg-company" onclick="bgClose(event,'dlg-company')">
+    <div class="dialog" onclick="event.stopPropagation()">
+      <div class="dialog-header">
+        <div class="dialog-title" id="dlg-c-title">New company</div>
+        <button class="act-btn" onclick="closeDlg('dlg-company')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="ec-id">
+        <div class="form-row">
+          <div class="form-field"><label>Company name *</label><input type="text" id="c-name" placeholder="e.g. Google">
+          </div>
+          <div class="form-field"><label>Technology</label>
+            <select id="c-ind">
+              <option value="">Select technology...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>City *</label>
+            <select id="c-loc-city" onchange="fillAreaOpts(this.value,'')">
+              <option value="">Select city...</option>
+            </select>
+          </div>
+          <div class="form-field"><label>Area</label>
+            <select id="c-loc-area">
+              <option value="">Select area...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Website</label><input type="text" id="c-web" placeholder="https://..."></div>
+        </div>
+        <div class="form-field"><label>Notes</label><textarea id="c-notes"
+            placeholder="About this company..."></textarea></div>
+        <div class="section-hdr"><span>HR Contacts</span><button class="add-hr-btn" onclick="addHR()"><i
+              class="ti ti-plus" aria-hidden="true"></i> Add HR</button></div>
+        <div id="hr-fields"></div>
+      </div>
+      <div class="dialog-actions">
+        <button class="d-btn d-btn-cancel" onclick="closeDlg('dlg-company')">Cancel</button>
+        <button class="d-btn d-btn-save" onclick="saveCompany()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="dlg-app" onclick="bgClose(event,'dlg-app')">
+    <div class="dialog" onclick="event.stopPropagation()">
+      <div class="dialog-header">
+        <div class="dialog-title" id="dlg-a-title">Log application</div>
+        <button class="act-btn" onclick="closeDlg('dlg-app')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="ea-id">
+        <div class="form-row">
+          <div class="form-field"><label>Company *</label>
+            <select id="a-company" onchange="fillHrOpts()">
+              <option value="">Select...</option>
+            </select>
+          </div>
+          <div class="form-field"><label>Position *</label><input type="text" id="a-pos"
+              placeholder="e.g. Frontend Engineer"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Applied date *</label><input type="date" id="a-date"></div>
+          <div class="form-field"><label>Status</label>
+            <select id="a-status">
+              <option>Applied</option>
+              <option>Interview</option>
+              <option>Offered</option>
+              <option>Rejected</option>
+              <option>Hired</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>HR contact</label><select id="a-hr">
+              <option value="">None</option>
+            </select></div>
+          <div class="form-field"><label>Job URL</label><input type="text" id="a-url" placeholder="https://..."></div>
+        </div>
+        <div class="form-field"><label>Notes</label><textarea id="a-notes"
+            placeholder="Interview notes, follow-ups..."></textarea></div>
+      </div>
+      <div class="dialog-actions">
+        <button class="d-btn d-btn-cancel" onclick="closeDlg('dlg-app')">Cancel</button>
+        <button class="d-btn d-btn-save" onclick="saveApp()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="dlg-status" onclick="bgClose(event,'dlg-status')">
+    <div class="dialog" style="width:360px" onclick="event.stopPropagation()">
+      <div class="dialog-header">
+        <div class="dialog-title">Update status</div>
+        <button class="act-btn" onclick="closeDlg('dlg-status')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="us-id">
+        <div class="form-field"><label>Status</label>
+          <select id="us-status">
+            <option>Applied</option>
+            <option>Interview</option>
+            <option>Offered</option>
+            <option>Rejected</option>
+            <option>Hired</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Note (optional)</label><textarea id="us-note"
+            placeholder="Add context..."></textarea></div>
+      </div>
+      <div class="dialog-actions">
+        <button class="d-btn d-btn-cancel" onclick="closeDlg('dlg-status')">Cancel</button>
+        <button class="d-btn d-btn-save" onclick="doStatus()">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="dlg-tech" onclick="bgClose(event,'dlg-tech')">
+    <div class="dialog" style="width:480px" onclick="event.stopPropagation()">
+      <div class="dialog-header">
+        <div class="dialog-title" id="dlg-t-title">Add technology</div>
+        <button class="act-btn" onclick="closeDlg('dlg-tech')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="et-id">
+        <div class="form-row">
+          <div class="form-field"><label>Technology name *</label><input type="text" id="t-name"
+              placeholder="e.g. React"></div>
+          <div class="form-field"><label>Category</label>
+            <select id="t-cat">
+              <option>Language</option>
+              <option>Framework</option>
+              <option>Database</option>
+              <option>Tool</option>
+              <option>Cloud</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Proficiency</label>
+            <select id="t-prof">
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+              <option>Expert</option>
+            </select>
+          </div>
+          <div class="form-field"><label>Years of experience</label><input type="number" id="t-years"
+              placeholder="e.g. 2" min="0" max="50"></div>
+        </div>
+        <div class="form-field"><label>Notes</label><textarea id="t-notes"
+            placeholder="Projects used in, certifications..."></textarea></div>
+      </div>
+      <div class="dialog-actions">
+        <button class="d-btn d-btn-cancel" onclick="closeDlg('dlg-tech')">Cancel</button>
+        <button class="d-btn d-btn-save" onclick="saveTech()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="dlg-location" onclick="bgClose(event,'dlg-location')">
+    <div class="dialog" style="width:440px" onclick="event.stopPropagation()">
+      <div class="dialog-header">
+        <div class="dialog-title" id="dlg-loc-title">Add location</div>
+        <button class="act-btn" onclick="closeDlg('dlg-location')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="el-id">
+        <div class="form-row">
+          <div class="form-field">
+            <label>Country</label>
+            <input type="text" value="India" disabled style="background:var(--g-gray-100);color:var(--g-gray-600)">
+          </div>
+          <div class="form-field">
+            <label>State</label>
+            <input type="text" value="Gujarat" disabled style="background:var(--g-gray-100);color:var(--g-gray-600)">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>City name *</label>
+            <input type="text" id="l-city" placeholder="e.g. Ahmedabad">
+          </div>
+          <div class="form-field">
+            <label>Area name *</label>
+            <input type="text" id="l-area" placeholder="e.g. Prahlad Nagar">
+          </div>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="d-btn d-btn-cancel" onclick="closeDlg('dlg-location')">Cancel</button>
+        <button class="d-btn d-btn-save" onclick="saveLocation()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="script.js"></script>
+
+</body>
+
+</html>

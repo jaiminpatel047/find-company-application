@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Company — Companies</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- Topbar: logo left, login button right -->
+    <div class="topbar">
+      <div class="app-icon">
+        <span class="app-name">findCampny</span>
+      </div>
+      <div class="search-bar">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="publicSearch" placeholder="Search companies..." oninput="onSearch()">
+      </div>
+      <div>
+        <a href="login.html" class="btn-fab" style="text-decoration:none">
+          <i class="ti ti-login" aria-hidden="true"></i> Login
+        </a>
+      </div>
+    </div>
+
+    <!-- Main: no sidebar -->
+    <main class="main" style="width:100%">
+
+      <!-- Section bar -->
+      <div class="section-bar">
+        <div>
+        <select class="sel-chip" id="industryFilter" onchange="filterIndustry(this.value)">
+          <option value="">All Technologies</option>
+        </select>
+        <select class="sel-chip" id="cityFilter" onchange="filterCity(this.value)">
+          <option value="">All Cities</option>
+        </select>
+      </div>
+        <div class="section-actions">
+          <button class="btn-text" onclick="toggleView()" title="Toggle view">
+            <i class="ti ti-layout-grid" aria-hidden="true" id="viewIconC"></i>
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Company list -->
+      <div class="page-content">
+        <div id="c-cards" class="cards-grid"></div>
+        <div class="pager" id="c-pager"></div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="index.js"></script>
+
+</body>
+
+</html>

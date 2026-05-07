@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Company — Sign in</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+
+<body class="auth-body">
+
+  <!-- Topbar -->
+  <header class="auth-topbar">
+    <div class="app-icon">
+      <a href="index.html" style="text-decoration: none;" class="app-name">findCampny</a>
+    </div>
+  </header>
+
+  <!-- Card -->
+  <div class="auth-wrap">
+    <div class="auth-card">
+
+      <h1 class="auth-heading">Welcome back</h1>
+      <p class="auth-sub">Sign in to your account to continue</p>
+
+      <!-- Error banner -->
+      <div class="auth-error" id="authError">
+        <i class="ti ti-alert-circle"></i>
+        <span id="authErrorMsg"></span>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+
+        <div class="auth-field">
+          <label for="loginEmail">Email address</label>
+          <div class="input-wrap">
+            <i class="ti ti-mail"></i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <i class="ti ti-lock"></i>
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+        </div>
+
+        <div class="auth-options">
+          <label>
+            <input type="checkbox" id="rememberMe"> Remember me
+          </label>
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="auth-btn" id="loginBtn">
+          <i class="ti ti-login"></i> Sign in
+        </button>
+
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="#">Create one</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="login.js"></script>
+
+</body>
+
+</html>
