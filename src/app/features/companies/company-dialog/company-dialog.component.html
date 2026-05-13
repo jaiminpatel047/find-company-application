@@ -12,9 +12,13 @@
           <div class="value name">{{ data.company?.name }}</div>
         </div>
         <div class="info-group">
-          <label>Technology</label>
-          <div class="value">
-            <span class="tech-badge">{{ data.company?.industry }}</span>
+          <label>Technologies</label>
+          <div class="value techs-list">
+            @for (tid of data.company?.tech_ids; track tid) {
+              <span class="tech-badge">{{ techName(tid) }}</span>
+            } @empty {
+              <span class="value">—</span>
+            }
           </div>
         </div>
       </div>
@@ -97,10 +101,10 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Technology *</mat-label>
-          <mat-select formControlName="industry">
+          <mat-label>Technologies *</mat-label>
+          <mat-select formControlName="tech_ids" multiple>
             @for (t of data.techs; track t.id) {
-              <mat-option [value]="t.name">{{ t.name }}</mat-option>
+              <mat-option [value]="t.id">{{ t.name }}</mat-option>
             }
           </mat-select>
           <mat-error>Required</mat-error>
@@ -131,7 +135,7 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Address</mat-label>
-        <input matInput formControlName="address" placeholder="123 Street, Landmark...">
+        <input matInput formControlName="address" placeholder="123 Street, Landmark..." (input)="onAddressInput($any($event.target).value)">
         <mat-icon matSuffix>place</mat-icon>
       </mat-form-field>
 
@@ -200,7 +204,8 @@
   .info-group label { display: block; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 4px; }
   .info-group .value { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px; word-break: break-word; }
   .info-group .value.name { font-size: 20px; font-weight: 700; color: #111827; }
-  .tech-badge { background: rgba(37, 99, 235, 0.15); color: #2563EB; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid rgba(37, 99, 235, 0.3); white-space: nowrap; }
+  .tech-badge { background: rgba(37, 99, 235, 0.15); color: #2563EB; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid rgba(37, 99, 235, 0.3); white-space: nowrap; margin-bottom: 4px; }
+  .techs-list { display: flex; flex-wrap: wrap; gap: 6px; }
   .web-link { color: #2563EB; text-decoration: none; display: flex; align-items: center; gap: 4px; word-break: break-all; }
   .web-link.linkedin { color: #0077B5; }
   .web-link:hover { text-decoration: underline; }

@@ -57,11 +57,15 @@ export class CompanyGridComponent implements OnInit {
     return this.companySvc.companies()
       .filter(c => {
         const loc = (c.location ?? '').toLowerCase();
+        const techNames = (c.tech_ids ?? []).map(tid => this.techSvc.getById(tid)?.name || '').join(' ').toLowerCase();
         const textOk = !txt ||
           c.name.toLowerCase().includes(txt) ||
           loc.includes(txt) ||
-          (c.industry ?? '').toLowerCase().includes(txt);
-        const techOk = !tech || c.industry === tech;
+          (c.industry ?? '').toLowerCase().includes(txt) ||
+          techNames.includes(txt);
+        const techOk = !tech || 
+          c.industry === tech || 
+          (c.tech_ids ?? []).some(tid => this.techSvc.getById(tid)?.name === tech);
         const cityOk = !city || loc.includes(city.toLowerCase());
         return textOk && techOk && cityOk;
       })
@@ -145,6 +149,10 @@ export class CompanyGridComponent implements OnInit {
         isViewOnly: true
       }
     });
+  }
+
+  techNamesList(c: Company): string[] {
+    return (c.tech_ids ?? []).map(tid => this.techSvc.getById(tid)?.name).filter(Boolean) as string[];
   }
 
   favicon(website: string): string {

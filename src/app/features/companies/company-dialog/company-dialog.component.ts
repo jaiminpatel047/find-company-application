@@ -21,11 +21,9 @@ export interface CompanyDialogData {
 @Component({
   selector: 'app-company-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, MatInputModule, MatFormFieldModule,MatSelectModule, MatButtonModule, MatIconModule,],
+  imports: [ReactiveFormsModule, MatDialogModule, MatInputModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule],
   templateUrl: './company-dialog.component.html',
 })
-
-
 export class CompanyDialogComponent implements OnInit {
   form!: FormGroup;
   cities: string[] = [];
@@ -49,7 +47,7 @@ export class CompanyDialogComponent implements OnInit {
 
     this.form = this.fb.group({
       name:     [c?.name     ?? '', Validators.required],
-      industry: [c?.industry ?? '', Validators.required],
+      tech_ids: [c?.tech_ids ?? [], Validators.required],
       city:     [city,               Validators.required],
       area:     [area],
       website:  [c?.website  ?? '', Validators.required],
@@ -75,6 +73,31 @@ export class CompanyDialogComponent implements OnInit {
 
   onCityChange(city: string): void { this.form.get('area')?.setValue(''); this.refreshAreas(city); }
 
+  onAddressInput(val: string): void {
+    if (!val || this.isViewOnly) return;
+    const lower = val.toLowerCase();
+
+    // 1. Detect City
+    const matchedCity = this.cities.find(c => lower.includes(c.toLowerCase()));
+    if (matchedCity) {
+      const currentCity = this.form.get('city')?.value;
+      if (currentCity !== matchedCity) {
+        this.form.get('city')?.setValue(matchedCity);
+        this.refreshAreas(matchedCity);
+      }
+
+      // 2. Detect Area (searching within the newly refreshed areas for this city)
+      const matchedArea = this.areas.find(a => lower.includes(a.toLowerCase()));
+      if (matchedArea) {
+        this.form.get('area')?.setValue(matchedArea);
+      }
+    }
+  }
+
+  techName(id: string): string {
+    return this.data.techs.find(t => t.id === id)?.name || 'Unknown';
+  }
+
   hrGroup(hr?: any): FormGroup {
     return this.fb.group({
       name:  [hr?.name  ?? ''],
@@ -91,18 +114,21 @@ export class CompanyDialogComponent implements OnInit {
   save(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
-    const { name, industry, city, area, website, linkedin_url, address, notes, hrs } = this.form.getRawValue();
+    const { name, tech_ids, city, area, website, linkedin_url, address, notes, hrs } = this.form.getRawValue();
+
+    // Derive primary industry from first tech for display
+    const industry = this.data.techs.find(t => t.id === tech_ids[0])?.name || '';
 
     const result: Company = {
       id:         this.data.company?.id ?? Date.now().toString(),
       created_at: this.data.company?.created_at ?? todayIso(),
-      name, industry, website, linkedin_url, address, notes,
+      name, industry, tech_ids, website, linkedin_url, address, notes,
       location: area ? `${area}, ${city}` : city,
       hrs: hrs.filter((h: any) => h.name),
       status: this.data.company?.status ?? 'pending',
       applied_at: this.data.company?.applied_at,
     };
-    
+
     this.ref.close(result);
   }
 }

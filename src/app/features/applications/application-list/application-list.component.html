@@ -38,7 +38,7 @@
                   style="width:100%;margin-bottom:16px;">
     <mat-icon matPrefix>search</mat-icon>
     <input matInput placeholder="Search company or position…"
-           [(ngModel)]="search" (ngModelChange)="pageIndex=0">
+           [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
   <!-- Empty state -->
@@ -76,7 +76,7 @@
       <ng-container matColumnDef="date">
         <mat-header-cell *matHeaderCellDef style="width:110px;">Applied</mat-header-cell>
         <mat-cell *matCellDef="let a" style="width:110px;color:var(--muted);">
-          {{ a.date }}
+          {{ a.date | date:'MMM d, h:mm a' }}
         </mat-cell>
       </ng-container>
 

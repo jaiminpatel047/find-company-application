@@ -2,26 +2,12 @@
   padding: 24px;
 }
 
-.section-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
+/* Filters group specifically for this page */
 .filters-group {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
-}
-
-.section-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .search-field {
@@ -59,11 +45,6 @@
   color: var(--muted);
 }
 
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px;
-}
 
 .hr-card {
   border-radius: 16px;

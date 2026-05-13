@@ -53,4 +53,8 @@ export class TechnologyService {
       t.name.trim().toLowerCase() === name.trim().toLowerCase() && t.id !== excludeId
     );
   }
+
+  getById(id: string): Technology | undefined {
+    return this._techs().find(t => t.id === id);
+  }
 }

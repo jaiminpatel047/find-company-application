@@ -9,7 +9,7 @@
         <mat-option value="">All</mat-option>
 
         @for (t of techSvc.techs(); track t.id) {
-          <mat-option [value]="t.name">
+          <mat-option [value]="t.id">
             {{ t.name }}
           </mat-option>
         }
@@ -68,7 +68,7 @@
   <!-- Search -->
   <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
     <mat-icon matPrefix>search</mat-icon>
-    <input matInput placeholder="Search companies…" [(ngModel)]="search" (ngModelChange)="pageIndex=0">
+    <input matInput placeholder="Search companies…" [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
   <!-- Empty -->
@@ -99,7 +99,18 @@
           <mat-card-content class="company-content">
             <p class="company-name">{{ c.name }}</p>
             <p class="company-location"><mat-icon class="location-icon">location_on</mat-icon>{{ c.location || '—' }}</p>
-            <mat-chip class="company-chip">{{ c.industry || '—' }}</mat-chip>
+            <div class="tech-chips-container">
+              @if (techNamesList(c).length) {
+                <mat-chip class="company-chip">{{ techNamesList(c)[0] }}</mat-chip>
+                @if (techNamesList(c).length > 1) {
+                  <span class="more-tech-badge" [matTooltip]="techNamesList(c).join(', ')">
+                    +{{ techNamesList(c).length - 1 }}
+                  </span>
+                }
+              } @else {
+                <mat-chip class="company-chip">—</mat-chip>
+              }
+            </div>
           </mat-card-content>
 
           <mat-card-actions align="end">
@@ -142,8 +153,21 @@
 
       <!-- Technology -->
       <ng-container matColumnDef="industry">
-        <mat-header-cell *matHeaderCellDef>Technology</mat-header-cell>
-        <mat-cell *matCellDef="let c"><mat-chip>{{ c.industry || '—' }}</mat-chip></mat-cell>
+        <mat-header-cell *matHeaderCellDef>Technologies</mat-header-cell>
+        <mat-cell *matCellDef="let c">
+          <div class="tech-chips-container">
+            @if (techNamesList(c).length) {
+              <mat-chip>{{ techNamesList(c)[0] }}</mat-chip>
+              @if (techNamesList(c).length > 1) {
+                <span class="more-tech-badge" [matTooltip]="techNamesList(c).join(', ')">
+                  +{{ techNamesList(c).length - 1 }}
+                </span>
+              }
+            } @else {
+              <span>—</span>
+            }
+          </div>
+        </mat-cell>
       </ng-container>
 
       <!-- Location -->

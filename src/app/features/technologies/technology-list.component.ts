@@ -1,4 +1,4 @@
-import { Component, inject }          from '@angular/core';
+import { Component, inject, OnInit }          from '@angular/core';
 import { FormsModule }                from '@angular/forms';
 import { MatTableModule }             from '@angular/material/table';
 import { MatButtonModule }            from '@angular/material/button';
@@ -15,6 +15,8 @@ import { Technology, TechCategory }   from '../../core/models/technology.model';
 import { TechnologyDialogComponent, TechDialogData } from './technology-dialog.component';
 import { colorFromName }              from '../../shared/utils/color.util';
 import { confirmDelete, showError, showSuccess } from '../../shared/utils/alert.util';
+import { Subject }                       from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'app-technology-list',
@@ -28,7 +30,7 @@ import { confirmDelete, showError, showSuccess } from '../../shared/utils/alert.
   ],
   templateUrl: './technology-list.component.html',
 })
-export class TechnologyListComponent {
+export class TechnologyListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   readonly techSvc        = inject(TechnologyService);
 
@@ -38,9 +40,25 @@ export class TechnologyListComponent {
   readonly displayedColumns = ['name','category','actions'];
 
   search         = '';
+  private searchSubject = new Subject<string>();
+
   categoryFilter = '';
   pageIndex      = 0;
   pageSize       = 9;
+
+  ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(350),
+      distinctUntilChanged()
+    ).subscribe(val => {
+      this.search = val;
+      this.pageIndex = 0;
+    });
+  }
+
+  onSearch(val: string): void {
+    this.searchSubject.next(val);
+  }
 
   get filtered(): Technology[] {
     const q = this.search.toLowerCase();

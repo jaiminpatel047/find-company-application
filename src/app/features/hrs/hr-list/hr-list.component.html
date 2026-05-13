@@ -61,7 +61,7 @@
 
   <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
     <mat-icon matPrefix>search</mat-icon>
-    <input matInput placeholder="Search HR, company, email, phone..." [(ngModel)]="search" (ngModelChange)="pageIndex=0">
+    <input matInput placeholder="Search HR, company, email, phone..." [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
   @if (!filtered.length) {

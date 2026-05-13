@@ -10,25 +10,64 @@ export class CompanyService {
   constructor(private sb: SupabaseService) {}
 
   async load(): Promise<void> {
-    const { data, error } = await this.sb.client.from('companies').select('*').order('created_at', { ascending: false });
+    const { data, error } = await this.sb.client
+      .from('companies')
+      .select('*, company_technologies(technology_id)')
+      .order('created_at', { ascending: false });
     if (error) { console.error('companies:', error); return; }
-    this._companies.set(data ?? []);
+
+    const companies = (data ?? []).map((c: any) => ({
+      ...c,
+      tech_ids: c.company_technologies?.map((ct: any) => ct.technology_id) || []
+    }));
+
+    this._companies.set(companies);
   }
 
   async upsert(company: Company): Promise<void> {
-    const prev = this._companies();
-    // Optimistic update
-    this._companies.set(
-      prev.some(c => c.id === company.id)
-        ? prev.map(c => c.id === company.id ? company : c)
-        : [company, ...prev]
-    );
-    const { error } = await this.sb.client.from('companies').upsert(company);
-    if (error) {
-      console.error(error);
-      await this.load();
-      throw new Error(error.message || 'Company was not saved.');
-    } // rollback on fail
+    const tech_ids = company.tech_ids;
+
+    // Only send columns that exist in the 'companies' table
+    const companyData = {
+      id:           company.id,
+      created_at:   company.created_at,
+      name:         company.name,
+      industry:     company.industry,
+      location:     company.location,
+      address:      company.address,
+      website:      company.website,
+      linkedin_url: company.linkedin_url,
+      notes:        company.notes,
+      status:       company.status,
+      applied_at:   company.applied_at
+    };
+
+    // Save company
+    const { error: companyError } = await this.sb.client.from('companies').upsert(companyData);
+    if (companyError) {
+      console.error(companyError);
+      throw new Error(companyError.message || 'Company was not saved.');
+    }
+
+    // Handle technologies
+    if (tech_ids) {
+      // Clear old technologies
+      await this.sb.client.from('company_technologies').delete().eq('company_id', company.id);
+
+      // Insert new ones
+      const rows = tech_ids.map(tid => ({
+        id: `${company.id}-${tid}`, 
+        company_id: company.id,
+        technology_id: tid
+      }));
+
+      if (rows.length > 0) {
+        const { error: techError } = await this.sb.client.from('company_technologies').insert(rows);
+        if (techError) console.error('tech save error:', techError);
+      }
+    }
+
+    await this.load(); // Refresh state
   }
 
   async delete(id: string): Promise<void> {

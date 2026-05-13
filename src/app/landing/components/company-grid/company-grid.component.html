@@ -84,7 +84,7 @@
   <div class="company-grid">
     @for (c of pageSlice(); track c.id) {
     <card-grid class="clickable-card" (click)="openDetail(c)"
-      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website),location: c.location,tags: [c.industry],website: c.website}">
+      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website), location: c.location, tags: techNamesList(c), website: c.website}">
     </card-grid>
     }
   </div>
@@ -118,10 +118,22 @@
 
       <!-- Technology -->
       <div class="lr-tech">
-        <span class="tech-badge" [style.color]="color(c.industry)" [style.background]="color(c.industry) + '22'"
-          [style.border-color]="color(c.industry) + '44'">
-          {{ c.industry || '—' }}
-        </span>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          @if (techNamesList(c).length) {
+            <span class="tech-badge" [style.color]="color(techNamesList(c)[0])" 
+              [style.background]="color(techNamesList(c)[0]) + '22'"
+              [style.border-color]="color(techNamesList(c)[0]) + '44'">
+              {{ techNamesList(c)[0] }}
+            </span>
+            @if (techNamesList(c).length > 1) {
+              <span class="more-tech-badge" [matTooltip]="techNamesList(c).join(', ')">
+                +{{ techNamesList(c).length - 1 }}
+              </span>
+            }
+          } @else {
+            <span>—</span>
+          }
+        </div>
       </div>
 
       <!-- City -->

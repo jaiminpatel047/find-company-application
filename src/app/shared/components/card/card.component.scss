@@ -46,8 +46,9 @@ $save-saved:     #1a1a1a;
 .company-logo {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: #1a1a1a;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,10 +56,9 @@ $save-saved:     #1a1a1a;
   flex-shrink: 0;
 
   img {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     object-fit: contain;
-    filter: brightness(0) invert(1); // make logo white on dark bg
   }
 }
 

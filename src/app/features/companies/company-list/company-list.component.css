@@ -3,27 +3,12 @@
   padding: 24px;
 }
 
-/* Section bar */
-.section-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
+/* Filters group specifically for this page */
 .filters-group {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
-}
-
-.section-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 /* Search */
@@ -63,12 +48,6 @@
   color: var(--muted);
 }
 
-/* Grid view */
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px;
-}
 
 .company-card {
   border-radius: 16px;
@@ -121,6 +100,25 @@
 .company-chip {
   margin-top: 8px;
   font-size: 11px;
+}
+
+.tech-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  align-items: center;
+}
+
+.more-tech-badge {
+  background: #f3f4f6;
+  color: #6b7280;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: help;
+  border: 1px solid #e5e7eb;
 }
 
 /* Table view */

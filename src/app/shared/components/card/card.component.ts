@@ -18,6 +18,11 @@ export class CardGridComponent {
     this.saved = !this.saved;
   }
 
+  favicon(website: string): string {
+    const domain = website.replace(/https?:\/\//, '').replace(/\/.*/, '');
+    return `https://www.google.com/s2/favicons?sz=48&domain=${domain}`;
+  }
+
   openWebsite() {
     if (this.companyDetail?.website) {
       window.open(this.companyDetail.website, '_blank');

@@ -12,7 +12,8 @@ export interface Company {
   id:         string;
   created_at: string;
   name:       string;
-  industry:   string;   // stores technology name
+  industry:   string;   // primary technology name
+  tech_ids?:  string[]; // multiple technology ids
   location:   string;   // "Area, City"
   address?:    string;   // Specific address
   website:    string;

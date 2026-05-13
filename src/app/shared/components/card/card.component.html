@@ -3,9 +3,11 @@
   <!-- Header -->
   <div class="card-header">
     <div class="company-logo">
-      
+      @if (companyDetail.website) {
+      <img [src]="favicon(companyDetail.website)" [alt]="companyDetail.companyName"
+        (error)="$any($event.target).style.display='none'">
+      }
     </div>
-
     <button class="save-btn"> {{ companyDetail.tags?.[0] || 'Technology' }}</button>
   </div>
 

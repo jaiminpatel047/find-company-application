@@ -15,7 +15,7 @@
                   style="width:100%;margin-bottom:16px;">
     <mat-icon matPrefix>search</mat-icon>
     <input matInput placeholder="Search city or area…"
-           [(ngModel)]="search" (ngModelChange)="pageIndex=0">
+           [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
   <!-- Empty state -->

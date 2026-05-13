@@ -1,4 +1,4 @@
-import { Component, inject }          from '@angular/core';
+import { Component, inject, OnInit }          from '@angular/core';
 import { FormsModule }                from '@angular/forms';
 import { MatTableModule }             from '@angular/material/table';
 import { MatButtonModule }            from '@angular/material/button';
@@ -10,14 +10,18 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatChipsModule }             from '@angular/material/chips';
 import { MatTooltipModule }           from '@angular/material/tooltip';
 import { MatPaginatorModule, PageEvent }                  from '@angular/material/paginator';
+import { DatePipe }                      from '@angular/common';
+import { Subject }                       from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ApplicationService }         from '../../../core/services/application.service';
 import { CompanyService }             from '../../../core/services/company.service';
 import { Application, AppStatus }     from '../../../core/models/application.model';
 import { ApplicationDialogComponent, ApplicationDialogData }      from '../application-dialog/application-dialog.component';
 import { StatusUpdateDialogComponent, StatusUpdateDialogData }     from '../status-update-dialog/status-update-dialog.component';
 import { StatusBadgeComponent }       from '../../../shared/components/status-badge/status-badge.component';
-import { colorFromName,initialsFromName,daysAgo }                    from '../../../shared/utils/color.util';
+import { colorFromName, initialsFromName, daysAgo }                    from '../../../shared/utils/color.util';
 import { InitialsPipe }               from '../../../shared/pipes/initials.pipe';
+import { confirmDelete, showError, showSuccess } from '../../../shared/utils/alert.util';
 
 type SortOption = 'recent' | 'oldest' | 'days';
 
@@ -29,11 +33,11 @@ type SortOption = 'recent' | 'oldest' | 'days';
     MatTableModule, MatButtonModule, MatIconModule,
     MatSelectModule, MatFormFieldModule, MatInputModule,
     MatDialogModule, MatChipsModule, MatTooltipModule,
-    MatPaginatorModule, StatusBadgeComponent,
+    MatPaginatorModule, StatusBadgeComponent, DatePipe,
   ],
   templateUrl: './application-list.component.html',
 })
-export class ApplicationListComponent {
+export class ApplicationListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   readonly appSvc         = inject(ApplicationService);
   readonly companySvc     = inject(CompanyService);
@@ -46,10 +50,26 @@ export class ApplicationListComponent {
   readonly displayedColumns = ['company', 'date', 'days', 'status', 'hr', 'actions'];
 
   search        = '';
-  statusFilter: AppStatus | '' = '';
+  private searchSubject = new Subject<string>();
+
+  statusFilter: AppStatus | '' = 'Applied';
   sort: SortOption = 'recent';
   pageIndex     = 0;
   pageSize      = 9;
+
+  ngOnInit(): void {
+    this.searchSubject.pipe(
+      debounceTime(350),
+      distinctUntilChanged()
+    ).subscribe(val => {
+      this.search = val;
+      this.pageIndex = 0;
+    });
+  }
+
+  onSearch(val: string): void {
+    this.searchSubject.next(val);
+  }
 
   get filtered(): Application[] {
     const q = this.search.toLowerCase();
@@ -90,7 +110,14 @@ export class ApplicationListComponent {
     this.dialog.open(ApplicationDialogComponent, { width: '600px', data })
       .afterClosed()
       .subscribe(async (result: Application | undefined) => {
-        if (result) await this.appSvc.upsert(result);
+        if (result) {
+          try {
+            await this.appSvc.upsert(result);
+            await showSuccess('Application saved', 'Record updated successfully.');
+          } catch (error) {
+            await showError('Failed to save', error);
+          }
+        }
       });
   }
 
@@ -99,12 +126,26 @@ export class ApplicationListComponent {
     this.dialog.open(StatusUpdateDialogComponent, { width: '380px', data })
       .afterClosed()
       .subscribe(async (res: { status: AppStatus; note: string } | undefined) => {
-        if (res) await this.appSvc.updateStatus(application.id, res.status, res.note);
+        if (res) {
+          try {
+            await this.appSvc.updateStatus(application.id, res.status, res.note);
+            await showSuccess('Status updated', `Application is now "${res.status}"`);
+          } catch (error) {
+            await showError('Update failed', error);
+          }
+        }
       });
   }
 
   async onDelete(a: Application): Promise<void> {
-    if (!confirm('Delete this application?')) return;
-    await this.appSvc.delete(a.id);
+    const confirmed = await confirmDelete('Delete this application?', 'This action cannot be undone.');
+    if (!confirmed) return;
+
+    try {
+      await this.appSvc.delete(a.id);
+      await showSuccess('Application deleted', 'The record was removed successfully.');
+    } catch (error) {
+      await showError('Failed to delete', error);
+    }
   }
 }

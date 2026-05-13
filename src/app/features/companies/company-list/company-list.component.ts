@@ -1,6 +1,6 @@
 import { Component, OnInit, inject }   from '@angular/core';
 import { FormsModule }                 from '@angular/forms';
-import { Router, RouterLink }          from '@angular/router';
+import { RouterLink }          from '@angular/router';
 import { MatTableModule }              from '@angular/material/table';
 import { MatButtonModule }             from '@angular/material/button';
 import { MatIconModule }               from '@angular/material/icon';
@@ -12,6 +12,8 @@ import { MatCardModule }               from '@angular/material/card';
 import { MatTooltipModule }            from '@angular/material/tooltip';
 import { MatChipsModule }              from '@angular/material/chips';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { Subject }                  from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CompanyService }              from '../../../core/services/company.service';
 import { ApplicationService }          from '../../../core/services/application.service';
 import { TechnologyService }           from '../../../core/services/technology.service';
@@ -19,6 +21,7 @@ import { LocationService }             from '../../../core/services/location.ser
 import { SupabaseService }             from '../../../core/services/supabase.service';
 import { HrService }                   from '../../../core/services/hr.service';
 import { Company }                     from '../../../core/models/company.model';
+import { Application }                 from '../../../core/models/application.model';
 import { CompanyDialogComponent, CompanyDialogData }           from '../company-dialog/company-dialog.component';
 import { InitialsPipe }                from '../../../shared/pipes/initials.pipe';
 import { DaysAgoPipe }               from '../../../shared/pipes/days-ago.pipe';
@@ -39,7 +42,6 @@ import { confirmDelete, confirmApply, showError, showSuccess } from '../../../sh
 export class CompanyListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly sb     = inject(SupabaseService);
-  private readonly router = inject(Router);
 
   readonly companySvc = inject(CompanyService);
   readonly appSvc     = inject(ApplicationService);
@@ -51,6 +53,8 @@ export class CompanyListComponent implements OnInit {
   readonly initialsFromName = initialsFromName;
 
   search         = '';
+  private searchSubject = new Subject<string>();
+
   industryFilter = '';
   cityFilter     = '';
   areaFilter     = '';
@@ -59,15 +63,38 @@ export class CompanyListComponent implements OnInit {
   pageSize       = 9;
 
   async ngOnInit(): Promise<void> {
-    const { data } = await this.sb.client.auth.getSession();
+    this.searchSubject.pipe(
+      debounceTime(350),
+      distinctUntilChanged()
+    ).subscribe(val => {
+      this.search = val;
+      this.pageIndex = 0;
+    });
+  }
+
+  onSearch(val: string): void {
+    this.searchSubject.next(val);
   }
 
   get filtered(): Company[] {
     const q = this.search.toLowerCase();
     return this.companySvc.companies().filter(c => {
       const loc = (c.location ?? '').toLowerCase();
+      
+      let matchesIndustry = !this.industryFilter;
+      if (this.industryFilter) {
+        // 1. Check tech_ids (ID match)
+        const hasId = c.tech_ids?.includes(this.industryFilter);
+        
+        // 2. Check legacy industry name (Name match)
+        const techName = this.techSvc.getById(this.industryFilter)?.name || '';
+        const hasName = c.industry?.toLowerCase() === techName.toLowerCase();
+        
+        matchesIndustry = hasId || hasName;
+      }
+
       return (c.name.toLowerCase().includes(q) || loc.includes(q))
-        && (!this.industryFilter || c.industry === this.industryFilter)
+        && matchesIndustry
         && (!this.cityFilter     || loc.includes(this.cityFilter.toLowerCase()))
         && (!this.areaFilter     || loc.includes(this.areaFilter.toLowerCase()));
     });
@@ -81,6 +108,10 @@ export class CompanyListComponent implements OnInit {
   onPage(e: PageEvent): void { this.pageIndex = e.pageIndex; this.pageSize = e.pageSize; }
 
   onCityChange(city: string): void { this.cityFilter = city; this.areaFilter = ''; this.pageIndex = 0; }
+
+  techNamesList(company: Company): string[] {
+    return (company.tech_ids ?? []).map(id => this.techSvc.getById(id)?.name).filter(Boolean) as string[];
+  }
 
   appCount(cid: string): number { return this.appSvc.apps().filter(a => a.cid === cid).length; }
 
@@ -143,8 +174,27 @@ export class CompanyListComponent implements OnInit {
     if (!confirmed) return;
 
     try {
-      const updated = { ...c, status: 'applied' as const, applied_at: new Date().toISOString() };
+      const now = new Date().toISOString();
+      const updated = { ...c, status: 'applied' as const, applied_at: now };
       await this.companySvc.upsert(updated);
+
+      // Also create an application record automatically if none exists for this company
+      const existing = this.appSvc.apps().find(a => a.cid === c.id);
+      if (!existing) {
+        const app: Application = {
+          id: Date.now().toString(),
+          created_at: now,
+          cid: c.id,
+          pos: 'Job Application',
+          date: now,
+          status: 'Applied',
+          hr: c.hrs?.length ? c.hrs[0].name : '',
+          url: c.website || '',
+          notes: 'Marked as applied from company directory.'
+        };
+        await this.appSvc.upsert(app);
+      }
+
       await showSuccess('Applied!', `Successfully marked "${c.name}" as applied.`);
     } catch (error) {
       await showError('Failed to apply', error);
