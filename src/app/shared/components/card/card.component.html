@@ -1,0 +1,31 @@
+<div class="job-card">
+
+  <!-- Header -->
+  <div class="card-header">
+    <div class="company-logo">
+      
+    </div>
+
+    <button class="save-btn"> {{ companyDetail.tags?.[0] || 'Technology' }}</button>
+  </div>
+
+  <!-- Company -->
+  <div class="company-meta">
+    <span class="company-name">{{ companyDetail.companyName }}</span>
+  </div>
+
+  <!-- Footer -->
+  <div class="card-footer">
+    <div class="salary-info">
+      <span class="salary">Gujarat</span>
+      <span class="location">
+        {{ companyDetail.location }}
+      </span>
+    </div>
+
+    <button class="apply-btn" (click)="openWebsite()">
+      Visit
+    </button>
+  </div>
+
+</div>

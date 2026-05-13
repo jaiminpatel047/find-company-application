@@ -1,0 +1,168 @@
+<div class="page-root">
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input class="search-input" placeholder="Search companies, technologies, cities…" [ngModel]="searchText()"
+        (ngModelChange)="onSearch($event)">
+      @if (searchText()) {
+      <button mat-icon-button class="clear-btn" (click)="onSearch('')">
+        <mat-icon>close</mat-icon>
+      </button>
+      }
+    </div>
+  </div>
+
+  <!-- ═══ TECHNOLOGY CHIPS ════════════════════════════════════════════════ -->
+  <div class="tech-chips-row">
+    @for (t of techSvc.techs(); track t.id) {
+    <button class="tech-chip" [class.active]="activeTech() === t.name" (click)="onTechChip(t.name)">
+      {{ t.name }}
+    </button>
+    }
+  </div>
+
+  <!-- ═══ LISTINGS HEADER ══════════════════════════════════════════════════ -->
+  <div class="listings-header">
+    <div class="listings-title-row">
+      <span class="listings-title">Company Listings</span>
+      @if (!loading()) {
+      <span class="result-pill">{{ filtered().length }} found</span>
+      }
+      @if (hasActive) {
+      <button mat-icon-button class="reset-btn" matTooltip="Clear all filters" (click)="reset()">
+        <mat-icon>filter_alt_off</mat-icon>
+      </button>
+      }
+    </div>
+
+    <div class="listings-controls">
+      <!-- City -->
+      <select class="city-select" [ngModel]="activeCity()" (ngModelChange)="onCity($event)">
+        <option value="">All Cities</option>
+        @for (c of locSvc.cities(); track c) {
+        <option [value]="c">{{ c }}</option>
+        }
+      </select>
+
+      <!-- View toggle -->
+      <button mat-icon-button (click)="toggleView()" matTooltip="Toggle view">
+        <mat-icon>{{ view() === 'grid' ? 'view_list' : 'grid_view' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ LOADING ══════════════════════════════════════════════════════════ -->
+  @if (loading()) {
+  <div class="loading-wrap">
+    <div class="skeleton-grid">
+      @for (s of [1,2,3,4,5,6,7,8,9,10]; track s) {
+      <div class="skeleton-card">
+        <div class="sk sk-avatar"></div>
+        <div class="sk sk-name"></div>
+        <div class="sk sk-sub"></div>
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ═══ EMPTY STATE ══════════════════════════════════════════════════════ -->
+  @if (!loading() && !filtered().length) {
+  <div class="empty-state">
+    <mat-icon>search_off</mat-icon>
+    <p>No companies match your search</p>
+    <small>Try adjusting filters or search terms</small>
+    <button mat-stroked-button class="empty-reset-btn" (click)="reset()">
+      Clear filters
+    </button>
+  </div>
+  }
+
+  <!-- ═══ GRID VIEW ════════════════════════════════════════════════════════ -->
+  @if (!loading() && filtered().length && view() === 'grid') {
+  <div class="company-grid">
+    @for (c of pageSlice(); track c.id) {
+    <card-grid class="clickable-card" (click)="openDetail(c)"
+      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website),location: c.location,tags: [c.industry],website: c.website}">
+    </card-grid>
+    }
+  </div>
+  }
+
+  <!-- ═══ LIST VIEW ════════════════════════════════════════════════════════ -->
+  @if (!loading() && filtered().length && view() === 'list') {
+  <div class="company-list">
+    <!-- Header row -->
+    <div class="list-header">
+      <div class="lh-name">Company Name</div>
+      <div class="lh-tech">Technology</div>
+      <div class="lh-city">City</div>
+      <div class="lh-site">Website</div>
+      <div class="lh-action"></div>
+    </div>
+
+    <!-- Data rows -->
+    @for (c of pageSlice(); track c.id) {
+    <div class="list-row clickable-row" (click)="openDetail(c)">
+      <!-- Company -->
+      <div class="lr-name">
+        <div class="lr-avatar" [style.background]="color(c.name)">
+          @if (c.website) {
+          <img [src]="favicon(c.website)" [alt]="c.name" (error)="$any($event.target).style.display='none'">
+          }
+          <span class="lr-avatar-fallback">{{ initials(c.name) }}</span>
+        </div>
+        <span>{{ c.name }}</span>
+      </div>
+
+      <!-- Technology -->
+      <div class="lr-tech">
+        <span class="tech-badge" [style.color]="color(c.industry)" [style.background]="color(c.industry) + '22'"
+          [style.border-color]="color(c.industry) + '44'">
+          {{ c.industry || '—' }}
+        </span>
+      </div>
+
+      <!-- City -->
+      <div class="lr-city">
+        <mat-icon>location_on</mat-icon>
+        {{ c.location || '—' }}
+      </div>
+
+      <!-- Website -->
+      <div class="lr-site">{{ c.website ? domain(c.website) : '—' }}</div>
+
+      <!-- Action -->
+      <div class="lr-action">
+        @if (c.website) {
+        <button class="visit-btn" (click)="openSite(c.website, $event)">
+          Visit →
+        </button>
+        }
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- ═══ PAGINATION ═══════════════════════════════════════════════════════ -->
+  @if (!loading() && filtered().length) {
+  <div class="pagination">
+
+    <div class="pager-btns">
+      <button class="pg-btn" [disabled]="pageIndex() === 0" (click)="firstPage()">«</button>
+      <button class="pg-btn" [disabled]="pageIndex() === 0" (click)="prevPage()">‹ Prev</button>
+
+      @for (p of pageNumbers(); track p) {
+      <button class="pg-btn" [class.active]="pageIndex() + 1 === p" (click)="goPage(p)">
+        {{ p }}
+      </button>
+      }
+
+      <button class="pg-btn" [disabled]="pageIndex() === totalPages() - 1" (click)="nextPage()">Next ›</button>
+      <button class="pg-btn" [disabled]="pageIndex() === totalPages() - 1" (click)="lastPage()">»</button>
+    </div>
+  </div>
+  }
+</div>

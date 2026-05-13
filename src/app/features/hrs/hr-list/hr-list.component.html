@@ -1,0 +1,173 @@
+<div class="section-bar">
+
+  <div class="filters-group">
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:170px;">
+      <mat-label>Technology</mat-label>
+      <mat-select [(ngModel)]="industryFilter" (ngModelChange)="pageIndex=0">
+        <mat-option value="">All</mat-option>
+
+        @for (t of techSvc.techs(); track t.id) {
+          <mat-option [value]="t.name">
+            {{ t.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:150px;">
+      <mat-label>City</mat-label>
+
+      <mat-select [ngModel]="cityFilter" (ngModelChange)="onCityChange($event)">
+        <mat-option value="">All cities</mat-option>
+
+        @for (city of locSvc.cities(); track city) {
+          <mat-option [value]="city">
+            {{ city }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (areasForCity().length) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:150px;">
+        <mat-label>Area</mat-label>
+
+        <mat-select [(ngModel)]="areaFilter" (ngModelChange)="pageIndex=0">
+          <mat-option value="">All areas</mat-option>
+
+          @for (area of areasForCity(); track area) {
+            <mat-option [value]="area">
+              {{ area }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+  </div>
+
+  <div class="section-actions">
+    <button mat-icon-button (click)="toggleView()" matTooltip="Toggle view">
+      <mat-icon>
+        {{ view === 'grid' ? 'view_list' : 'grid_view' }}
+      </mat-icon>
+    </button>
+  </div>
+
+</div>
+
+<div class="page-container">
+
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search HR, company, email, phone..." [(ngModel)]="search" (ngModelChange)="pageIndex=0">
+  </mat-form-field>
+
+  @if (!filtered.length) {
+    <div class="empty">
+      <mat-icon>badge</mat-icon>
+      <p>No HR contacts found</p>
+      <small>Add HR contacts inside a company profile</small>
+    </div>
+  }
+
+  @if (view === 'grid' && filtered.length) {
+    <div class="cards-grid">
+      @for (hr of pageSlice; track hr.id) {
+        <mat-card class="hr-card">
+          <div class="hr-card-header" [style.background]="colorFromName(hr.company?.name || hr.name) + '18'">
+            <span class="hr-avatar" [style.background]="colorFromName(hr.name)">
+              {{ hr.name | initials }}
+            </span>
+          </div>
+
+          <mat-card-content class="hr-content">
+            <p class="hr-name">{{ hr.name }}</p>
+            <p class="hr-company">
+              <mat-icon class="detail-icon">business</mat-icon>
+              {{ hr.company?.name || '-' }}
+            </p>
+            <mat-chip class="hr-chip">{{ hr.company?.industry || '-' }}</mat-chip>
+
+            <div class="hr-detail">
+              <mat-icon>mail</mat-icon>
+              <span>{{ hr.email || '-' }}</span>
+            </div>
+            <div class="hr-detail">
+              <mat-icon>call</mat-icon>
+              <span>{{ hr.phone || '-' }}</span>
+            </div>
+            @if (hr.linkedin_url) {
+              <div class="hr-detail">
+                <mat-icon style="color: #0077B5;">link</mat-icon>
+                <a [href]="hr.linkedin_url" target="_blank" style="color: #0077B5; text-decoration: none; font-weight: 500;">LinkedIn</a>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+
+  @if (view === 'list' && filtered.length) {
+    <mat-table [dataSource]="pageSlice" class="hr-table">
+
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>HR Name</mat-header-cell>
+        <mat-cell *matCellDef="let hr" class="table-hr-cell">
+          <span class="table-avatar" [style.background]="colorFromName(hr.name)">
+            {{ hr.name | initials }}
+          </span>
+          {{ hr.name }}
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="company">
+        <mat-header-cell *matHeaderCellDef>Company</mat-header-cell>
+        <mat-cell *matCellDef="let hr">{{ hr.company?.name || '-' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="technology">
+        <mat-header-cell *matHeaderCellDef>Technology</mat-header-cell>
+        <mat-cell *matCellDef="let hr">
+          <mat-chip>{{ hr.company?.industry || '-' }}</mat-chip>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <mat-header-cell *matHeaderCellDef>HR Email</mat-header-cell>
+        <mat-cell *matCellDef="let hr">{{ hr.email || '-' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="phone">
+        <mat-header-cell *matHeaderCellDef>HR Number</mat-header-cell>
+        <mat-cell *matCellDef="let hr">{{ hr.phone || '-' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let hr">
+          @if (hr.linkedin_url) {
+            <a mat-icon-button [href]="hr.linkedin_url" target="_blank" matTooltip="LinkedIn Profile">
+              <mat-icon style="color: #0077B5;">link</mat-icon>
+            </a>
+          }
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+  }
+
+  <mat-paginator
+    [length]="filtered.length"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[9, 18, 36]"
+    (page)="onPage($event)"
+    showFirstLastButtons>
+  </mat-paginator>
+
+</div>
