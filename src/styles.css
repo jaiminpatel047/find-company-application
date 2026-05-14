@@ -92,7 +92,7 @@ button, input, select, textarea {
 .section-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content:space-between;
   padding: 16px 24px 12px;
   background: #fff;
   border-bottom: 1px solid var(--border);
@@ -201,9 +201,6 @@ button, input, select, textarea {
 
 @media (max-width: 480px) {
   .stats-row { grid-template-columns: 1fr; }
-}
-  justify-content: space-between;
-  padding: 20px 24px 0;
 }
 
 .dialog-title {

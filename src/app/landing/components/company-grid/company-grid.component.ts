@@ -20,9 +20,7 @@ const LIST_SIZE = 8;
 @Component({
   selector: 'app-company-grid',
   standalone: true,
-  imports: [
-    FormsModule, MatIconModule,MatButtonModule, MatCardModule, MatTooltipModule, MatProgressSpinnerModule, CardGridComponent, MatDialogModule, CompanyDetailDialogComponent
-  ],
+  imports: [ FormsModule, MatIconModule,MatButtonModule, MatCardModule, MatTooltipModule, MatProgressSpinnerModule, CardGridComponent, MatDialogModule ],
   templateUrl: './company-grid.component.html',
   styleUrl:    './company-grid.component.scss',
 })

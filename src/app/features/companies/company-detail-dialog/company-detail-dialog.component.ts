@@ -17,7 +17,7 @@ export interface CompanyDetailDialogData {
   standalone: true,
   imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule],
   templateUrl: './company-detail-dialog.component.html',
-  styleUrls: ['./company-detail-dialog.component.scss']
+  styleUrl: './company-detail-dialog.component.scss'
 })
 export class CompanyDetailDialogComponent {
   readonly color = colorFromName;

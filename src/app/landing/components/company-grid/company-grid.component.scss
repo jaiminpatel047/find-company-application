@@ -129,12 +129,12 @@
 
 // ── Listings header ────────────────────────────────────────────────────────
 .listings-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
 }
 
 .listings-title-row {

@@ -1,6 +1,6 @@
 [build]
   command = "npm run build"
-  publish = "dist/findcompany/browser"
+  publish = "dist/findCampny/browser"
 
 [[redirects]]
   from = "/*"

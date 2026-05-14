@@ -1,6 +1,5 @@
 import { Component, OnInit, inject }   from '@angular/core';
 import { FormsModule }                 from '@angular/forms';
-import { RouterLink }          from '@angular/router';
 import { MatTableModule }              from '@angular/material/table';
 import { MatButtonModule }             from '@angular/material/button';
 import { MatIconModule }               from '@angular/material/icon';
@@ -24,7 +23,6 @@ import { Company }                     from '../../../core/models/company.model'
 import { Application }                 from '../../../core/models/application.model';
 import { CompanyDialogComponent, CompanyDialogData }           from '../company-dialog/company-dialog.component';
 import { InitialsPipe }                from '../../../shared/pipes/initials.pipe';
-import { DaysAgoPipe }               from '../../../shared/pipes/days-ago.pipe';
 import { TimeAgoPipe }               from '../../../shared/pipes/time-ago.pipe';
 import { colorFromName, initialsFromName } from '../../../shared/utils/color.util';
 import { confirmDelete, confirmApply, showError, showSuccess } from '../../../shared/utils/alert.util';
@@ -32,7 +30,7 @@ import { confirmDelete, confirmApply, showError, showSuccess } from '../../../sh
 @Component({
   selector: 'app-company-list',
   standalone: true,
-  imports: [FormsModule, RouterLink, InitialsPipe, TimeAgoPipe, DaysAgoPipe, MatTableModule, MatButtonModule, MatIconModule,MatSelectModule, MatFormFieldModule, MatInputModule,
+  imports: [FormsModule, InitialsPipe, TimeAgoPipe, MatTableModule, MatButtonModule, MatIconModule,MatSelectModule, MatFormFieldModule, MatInputModule,
     MatDialogModule, MatCardModule, MatTooltipModule,
     MatChipsModule, MatPaginatorModule,
   ],
