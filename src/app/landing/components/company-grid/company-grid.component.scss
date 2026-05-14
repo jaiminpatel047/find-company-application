@@ -1,6 +1,6 @@
 // ── Root ───────────────────────────────────────────────────────────────────
 .page-root {
-  max-width: 1275px;
+  max-width: 1200px;
   margin: 0 auto;
   padding-bottom: 35px;
   font-family: 'Inter', sans-serif;
@@ -309,7 +309,7 @@
 // ── GRID VIEW ──────────────────────────────────────────────────────────────
 .company-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   margin-bottom: 28px;
 }
@@ -603,11 +603,7 @@
 .pagination {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-  float: right;
+  justify-content: end;
 }
 
 .pager-info {

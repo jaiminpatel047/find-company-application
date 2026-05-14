@@ -11,7 +11,7 @@ import { LocationService }          from '../../../core/services/location.servic
 import { colorFromName, initialsFromName } from '../../../shared/utils/color.util';
 import { CardGridComponent } from '../../../shared/components/card/card.component';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { CompanyDialogComponent } from '../../../features/companies/company-dialog/company-dialog.component';
+import { CompanyDetailDialogComponent } from '../../../features/companies/company-detail-dialog/company-detail-dialog.component';
 import { Company } from '../../../core/models/company.model';
 
 const GRID_SIZE = 20;
@@ -21,7 +21,7 @@ const LIST_SIZE = 8;
   selector: 'app-company-grid',
   standalone: true,
   imports: [
-    FormsModule, MatIconModule,MatButtonModule, MatCardModule, MatTooltipModule, MatProgressSpinnerModule, CardGridComponent, MatDialogModule
+    FormsModule, MatIconModule,MatButtonModule, MatCardModule, MatTooltipModule, MatProgressSpinnerModule, CardGridComponent, MatDialogModule, CompanyDetailDialogComponent
   ],
   templateUrl: './company-grid.component.html',
   styleUrl:    './company-grid.component.scss',
@@ -140,13 +140,15 @@ export class CompanyGridComponent implements OnInit {
   }
 
   openDetail(company: Company): void {
-    this.dialog.open(CompanyDialogComponent, {
-      width: '640px',
+    this.dialog.open(CompanyDetailDialogComponent, {
+      width: '100%',
+      maxWidth: '450px',
+      height: '100vh',
+      position: { right: '0', top: '0' },
+      panelClass: 'side-dialog-panel',
       data: {
         company,
-        techs: this.techSvc.techs(),
-        locations: this.locSvc.locations(),
-        isViewOnly: true
+        techs: this.techSvc.techs()
       }
     });
   }

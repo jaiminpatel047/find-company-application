@@ -1,4 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule,FormBuilder, FormGroup,FormArray, Validators }     from '@angular/forms';
 import { MAT_DIALOG_DATA,MatDialogRef,MatDialogModule }           from '@angular/material/dialog';
 import { MatInputModule }            from '@angular/material/input';
@@ -9,7 +10,7 @@ import { MatIconModule }             from '@angular/material/icon';
 import { Company }                   from '../../../core/models/company.model';
 import { Technology }                from '../../../core/models/technology.model';
 import { Location }                  from '../../../core/models/location.model';
-import { todayIso }                  from '../../../shared/utils/color.util';
+import { todayIso, colorFromName, initialsFromName } from '../../../shared/utils/color.util';
 
 export interface CompanyDialogData {
   company:    Company | null;
@@ -21,13 +22,16 @@ export interface CompanyDialogData {
 @Component({
   selector: 'app-company-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, MatInputModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatInputModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule],
   templateUrl: './company-dialog.component.html',
 })
 export class CompanyDialogComponent implements OnInit {
   form!: FormGroup;
   cities: string[] = [];
   areas:  string[] = [];
+
+  readonly color = colorFromName;
+  readonly initials = initialsFromName;
 
   get isEdit(): boolean     { return !!this.data.company; }
   get isViewOnly(): boolean { return !!this.data.isViewOnly; }

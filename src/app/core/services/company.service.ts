@@ -12,13 +12,14 @@ export class CompanyService {
   async load(): Promise<void> {
     const { data, error } = await this.sb.client
       .from('companies')
-      .select('*, company_technologies(technology_id)')
+      .select('*, company_technologies(technology_id), hrs(*)')
       .order('created_at', { ascending: false });
     if (error) { console.error('companies:', error); return; }
 
     const companies = (data ?? []).map((c: any) => ({
       ...c,
-      tech_ids: c.company_technologies?.map((ct: any) => ct.technology_id) || []
+      tech_ids: c.company_technologies?.map((ct: any) => ct.technology_id) || [],
+      hrs: c.hrs || []
     }));
 
     this._companies.set(companies);
