@@ -1,0 +1,81 @@
+<!-- Section bar -->
+<div class="section-bar">
+  <span style="font-size:15px;font-weight:500;">Email Templates</span>
+  <div class="section-actions">
+    <button mat-flat-button (click)="openDialog()">
+      <mat-icon>add</mat-icon> New template
+    </button>
+  </div>
+</div>
+
+<div style="padding:24px;">
+
+  <!-- Search -->
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:100%;margin-bottom:16px;">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search templates by name or subject…" [ngModel]="search" (ngModelChange)="onSearch($event)">
+  </mat-form-field>
+
+  <!-- Empty state -->
+  @if (!filtered.length) {
+    <div class="empty">
+      <mat-icon>description</mat-icon>
+      <p>No email templates yet</p>
+      <small>Click "New template" to create your first one</small>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (filtered.length) {
+    <mat-table [dataSource]="pageSlice" style="border-radius:16px;overflow:hidden;margin-bottom:0;">
+
+      <!-- Name column -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>Template Name</mat-header-cell>
+        <mat-cell *matCellDef="let t">
+          <span style="width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);
+                       display:inline-flex;align-items:center;justify-content:center;
+                       margin-right:12px;flex-shrink:0;">
+            <mat-icon style="color:var(--text);font-size:16px;width:16px;height:16px;">
+              description
+            </mat-icon>
+          </span>
+          <span>{{ t.name }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Subject column -->
+      <ng-container matColumnDef="subject">
+        <mat-header-cell *matHeaderCellDef>Subject</mat-header-cell>
+        <mat-cell *matCellDef="let t" style="color:var(--muted);">
+          {{ t.subject }}
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions column -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef style="width:100px;justify-content:flex-end;">
+          Actions
+        </mat-header-cell>
+        <mat-cell *matCellDef="let t" style="width:100px;justify-content:flex-end;">
+          <button mat-icon-button matTooltip="Edit" (click)="openDialog(t)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(t)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
+      <mat-row *matRowDef="let row; columns: displayedColumns;" />
+    </mat-table>
+
+    <mat-paginator [length]="filtered.length"
+                   [pageSize]="pageSize"
+                   [pageSizeOptions]="[9, 18, 36]"
+                   (page)="onPage($event)"
+                   showFirstLastButtons />
+  }
+
+</div>

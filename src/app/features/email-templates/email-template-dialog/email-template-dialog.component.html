@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>
+  {{ isEdit ? 'Edit Template' : 'New Template' }}
+</h2>
+
+<mat-dialog-content style="padding-top: 10px;">
+  <div class="tpl-form-left">
+    <mat-form-field appearance="outline" class="full-w">
+      <mat-label>Template Name *</mat-label>
+      <input matInput [(ngModel)]="tplName" placeholder="e.g. Fresher Application">
+      <mat-icon matSuffix>label</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-w">
+      <mat-label>Email Subject *</mat-label>
+      <input matInput [(ngModel)]="tplSubject" [attr.placeholder]="subjectPlaceholder">
+      <mat-icon matSuffix>subject</mat-icon>
+    </mat-form-field>
+
+    <div class="ph-insert-row">
+      <span class="legend-label">Insert:</span>
+      @for (ph of PLACEHOLDERS; track ph.label) {
+      <button mat-stroked-button class="ph-insert-btn" (click)="insertPlaceholder(ph.label)" [matTooltip]="ph.hint">{{
+        ph.label }}</button>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" class="full-w">
+      <mat-label>Email Body *</mat-label>
+      <textarea matInput [(ngModel)]="tplBody" rows="12" [attr.placeholder]="bodyPlaceholder"></textarea>
+    </mat-form-field>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+
+  <button mat-flat-button color="primary" [disabled]="!tplName.trim() || !tplSubject.trim() || !tplBody.trim()"
+    (click)="save()">
+    <mat-icon>save</mat-icon> Save Template
+  </button>
+</mat-dialog-actions>

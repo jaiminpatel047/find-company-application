@@ -9,10 +9,11 @@
 
       <mat-nav-list>
         @for (item of navItems; track item.path) {
-          <a mat-list-item [routerLink]="item.path" routerLinkActive="mdc-list-item--activated" [routerLinkActiveOptions]="{ exact: false }">
-            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ item.label }}</span>
-          </a>
+        <a mat-list-item [routerLink]="item.path" routerLinkActive="mdc-list-item--activated"
+          [routerLinkActiveOptions]="{ exact: false }">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
         }
       </mat-nav-list>
 

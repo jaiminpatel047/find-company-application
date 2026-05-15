@@ -1,21 +1,21 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule,FormBuilder, FormGroup,FormArray, Validators }     from '@angular/forms';
-import { MAT_DIALOG_DATA,MatDialogRef,MatDialogModule }           from '@angular/material/dialog';
-import { MatInputModule }            from '@angular/material/input';
-import { MatFormFieldModule }        from '@angular/material/form-field';
-import { MatSelectModule }           from '@angular/material/select';
-import { MatButtonModule }           from '@angular/material/button';
-import { MatIconModule }             from '@angular/material/icon';
-import { Company }                   from '../../../core/models/company.model';
-import { Technology }                from '../../../core/models/technology.model';
-import { Location }                  from '../../../core/models/location.model';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Company } from '../../../core/models/company.model';
+import { Technology } from '../../../core/models/technology.model';
+import { Location } from '../../../core/models/location.model';
 import { todayIso, colorFromName, initialsFromName } from '../../../shared/utils/color.util';
 
 export interface CompanyDialogData {
-  company:    Company | null;
-  techs:      Technology[];
-  locations:  Location[];
+  company: Company | null;
+  techs: Technology[];
+  locations: Location[];
   isViewOnly?: boolean;
 }
 
@@ -24,41 +24,38 @@ export interface CompanyDialogData {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatInputModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule],
   templateUrl: './company-dialog.component.html',
+  styleUrl: './company-dialog.component.scss'
 })
 export class CompanyDialogComponent implements OnInit {
   form!: FormGroup;
   cities: string[] = [];
-  areas:  string[] = [];
+  areas: string[] = [];
 
   readonly color = colorFromName;
   readonly initials = initialsFromName;
 
-  get isEdit(): boolean     { return !!this.data.company; }
+  get isEdit(): boolean { return !!this.data.company; }
   get isViewOnly(): boolean { return !!this.data.isViewOnly; }
-  get hrs(): FormArray      { return this.form.get('hrs') as FormArray; }
+  get hrs(): FormArray { return this.form.get('hrs') as FormArray; }
 
-  constructor(
-    private fb:  FormBuilder,
-    public  ref: MatDialogRef<CompanyDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: CompanyDialogData,
-  ) {}
+  constructor(private fb: FormBuilder, public ref: MatDialogRef<CompanyDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: CompanyDialogData,) { }
 
   ngOnInit(): void {
-    const c    = this.data.company;
+    const c = this.data.company;
     const parts = (c?.location ?? '').split(',').map(s => s.trim());
-    const city  = parts.length >= 2 ? parts[parts.length - 1] : parts[0] ?? '';
-    const area  = parts.length >= 2 ? parts.slice(0, -1).join(', ') : '';
+    const city = parts.length >= 2 ? parts[parts.length - 1] : parts[0] ?? '';
+    const area = parts.length >= 2 ? parts.slice(0, -1).join(', ') : '';
 
     this.form = this.fb.group({
-      name:     [c?.name     ?? '', Validators.required],
+      name: [c?.name ?? '', Validators.required],
       tech_ids: [c?.tech_ids ?? [], Validators.required],
-      city:     [city,               Validators.required],
-      area:     [area],
-      website:  [c?.website  ?? '', Validators.required],
+      city: [city, Validators.required],
+      area: [area],
+      website: [c?.website ?? '', Validators.required],
       linkedin_url: [c?.linkedin_url ?? ''],
-      address:  [c?.address ?? ''],
-      notes:    [c?.notes    ?? ''],
-      hrs:      this.fb.array((c?.hrs ?? []).map(h => this.hrGroup(h))),
+      address: [c?.address ?? ''],
+      notes: [c?.notes ?? ''],
+      hrs: this.fb.array((c?.hrs ?? []).map(h => this.hrGroup(h))),
     });
 
     if (this.isViewOnly) {
@@ -104,15 +101,16 @@ export class CompanyDialogComponent implements OnInit {
 
   hrGroup(hr?: any): FormGroup {
     return this.fb.group({
-      name:  [hr?.name  ?? ''],
+      name: [hr?.name ?? ''],
       email: [hr?.email ?? ''],
       phone: [hr?.phone ?? ''],
-      role:  [hr?.role  ?? ''],
+      role: [hr?.role ?? ''],
       linkedin_url: [hr?.linkedin_url ?? ''],
     });
   }
 
-  addHr(): void      { this.hrs.push(this.hrGroup()); }
+  addHr(): void { this.hrs.push(this.hrGroup()); }
+
   removeHr(i: number): void { this.hrs.removeAt(i); }
 
   save(): void {
@@ -124,7 +122,7 @@ export class CompanyDialogComponent implements OnInit {
     const industry = this.data.techs.find(t => t.id === tech_ids[0])?.name || '';
 
     const result: Company = {
-      id:         this.data.company?.id ?? Date.now().toString(),
+      id: this.data.company?.id ?? Date.now().toString(),
       created_at: this.data.company?.created_at ?? todayIso(),
       name, industry, tech_ids, website, linkedin_url, address, notes,
       location: area ? `${area}, ${city}` : city,
@@ -134,5 +132,22 @@ export class CompanyDialogComponent implements OnInit {
     };
 
     this.ref.close(result);
+  }
+
+  onLinkedinUrlInput(index: number): void {
+    const hrGroup = this.hrs.at(index) as FormGroup
+    const linkedinUrl = hrGroup.get('linkedin_url')?.value || ''; console.log('LinkedIn URL:', linkedinUrl);
+    const extractedName = this.extractNameFromLinkedInUrl(linkedinUrl);
+    console.log('Extracted Name:', extractedName);
+    if (extractedName) { hrGroup.get('name')?.setValue(extractedName); }
+  }
+
+  extractNameFromLinkedInUrl(url: string): string {
+    if (!url) return '';
+    url = url.trim(); console.log('Clean URL:', url);
+    const match = url.match(/linkedin\.com\/in\/([^\/\?\s]+)/i); console.log('Match:', match); if (!match || !match[1]) { return ''; } let slug = match[1]; console.log('Slug:', slug);
+    slug = slug.replace(/-\d+.*$/, '');
+    slug = slug.replace(/-/g, ' ');
+    return slug.split(' ').filter(Boolean).map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
   }
 }

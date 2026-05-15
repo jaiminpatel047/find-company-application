@@ -5,234 +5,196 @@
 
 <mat-dialog-content class="dialog-content">
   @if (isViewOnly) {
-    <div class="view-mode">
-      <div class="view-section main-info">
-        <div class="info-group">
-          <label>Company Name</label>
-          <div class="value name">{{ data.company?.name }}</div>
-        </div>
-        <div class="info-group">
-          <label>Technologies</label>
-          <div class="value techs-list">
-            @for (tid of data.company?.tech_ids; track tid) {
-              <span class="tech-badge">{{ techName(tid) }}</span>
-            } @empty {
-              <span class="value">—</span>
-            }
-          </div>
-        </div>
+  <div class="view-mode">
+    <div class="view-section main-info">
+      <div class="info-group">
+        <label>Company Name</label>
+        <div class="value name">{{ data.company?.name }}</div>
       </div>
-
-      <div class="view-section">
-        <div class="info-group">
-          <label>Location</label>
-          <div class="value"><mat-icon>location_on</mat-icon> {{ data.company?.location }}</div>
-        </div>
-        <div class="info-group">
-          <label>Website</label>
-          <div class="value">
-            <a [href]="data.company?.website" target="_blank" class="web-link">
-              {{ data.company?.website }} <mat-icon>open_in_new</mat-icon>
-            </a>
-          </div>
-        </div>
-        @if (data.company?.linkedin_url) {
-          <div class="info-group">
-            <label>LinkedIn</label>
-            <div class="value">
-              <a [href]="data.company?.linkedin_url" target="_blank" class="web-link linkedin">
-                LinkedIn Profile <mat-icon>link</mat-icon>
-              </a>
-            </div>
-          </div>
-        }
-      </div>
-
-      @if (data.company?.address) {
-        <div class="view-section">
-          <div class="info-group">
-            <label>Full Address</label>
-            <div class="value"><mat-icon>map</mat-icon> {{ data.company?.address }}</div>
-          </div>
-        </div>
-      }
-
-      @if (data.company?.notes) {
-        <div class="view-section">
-          <div class="info-group">
-            <label>Notes</label>
-            <div class="value notes-box">{{ data.company?.notes }}</div>
-          </div>
-        </div>
-      }
-
-      @if (data.company?.hrs?.length) {
-        <div class="view-section hr-section">
-          <label class="section-label">HR Contacts</label>
-          <div class="hr-list">
-            @for (hr of data.company?.hrs; track hr.email) {
-              <div class="hr-card">
-                <div class="hr-main">
-                  <div class="hr-name">{{ hr.name }}</div>
-                  <div class="hr-role">{{ hr.role }}</div>
-                </div>
-                <div class="hr-contact">
-                  @if (hr.email) { <span><mat-icon>email</mat-icon> {{ hr.email }}</span> }
-                  @if (hr.phone) { <span><mat-icon>phone</mat-icon> {{ hr.phone }}</span> }
-                  @if (hr.linkedin_url) { 
-                    <a [href]="hr.linkedin_url" target="_blank" class="hr-linkedin">
-                      <mat-icon>link</mat-icon> LinkedIn Profile
-                    </a>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-      }
-    </div>
-  } @else {
-    <form [formGroup]="form" class="edit-mode">
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Company name *</mat-label>
-          <input matInput formControlName="name">
-          <mat-error>Required</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Technologies *</mat-label>
-          <mat-select formControlName="tech_ids" multiple>
-            @for (t of data.techs; track t.id) {
-              <mat-option [value]="t.id">{{ t.name }}</mat-option>
-            }
-          </mat-select>
-          <mat-error>Required</mat-error>
-        </mat-form-field>
-      </div>
-
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>City *</mat-label>
-          <mat-select formControlName="city" (valueChange)="onCityChange($event)">
-            @for (city of cities; track city) {
-              <mat-option [value]="city">{{ city }}</mat-option>
-            }
-          </mat-select>
-          <mat-error>Required</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Area</mat-label>
-          <mat-select formControlName="area">
-            <mat-option value="">None</mat-option>
-            @for (area of areas; track area) {
-              <mat-option [value]="area">{{ area }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Address</mat-label>
-        <input matInput formControlName="address" placeholder="123 Street, Landmark..." (input)="onAddressInput($any($event.target).value)">
-        <mat-icon matSuffix>place</mat-icon>
-      </mat-form-field>
-
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Website *</mat-label>
-          <input matInput formControlName="website" placeholder="https://…">
-          <mat-icon matSuffix>link</mat-icon>
-          <mat-error>Required</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>LinkedIn URL</mat-label>
-          <input matInput formControlName="linkedin_url" placeholder="https://linkedin.com/company/…">
-          <mat-icon matSuffix>link</mat-icon>
-        </mat-form-field>
-      </div>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Notes</mat-label>
-        <textarea matInput formControlName="notes" rows="1" placeholder="Add any notes..."></textarea>
-        <mat-icon matSuffix>notes</mat-icon>
-      </mat-form-field>
-
-      <div class="hr-edit-section">
-        <div class="hr-header">
-          <span>HR Contacts</span>
-          <button mat-stroked-button type="button" (click)="addHr()"><mat-icon>add</mat-icon> Add HR</button>
-        </div>
-
-        <div formArrayName="hrs">
-          @for (ctrl of hrs.controls; track $index) {
-            <div [formGroupName]="$index" class="hr-edit-card">
-              <div class="hr-edit-grid">
-                <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput formControlName="name"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput formControlName="email"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput formControlName="phone"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Role</mat-label><input matInput formControlName="role"></mat-form-field>
-                <mat-form-field appearance="outline" class="full-width"><mat-label>LinkedIn URL</mat-label><input matInput formControlName="linkedin_url"></mat-form-field>
-              </div>
-              <button mat-icon-button color="warn" type="button" class="remove-hr" (click)="removeHr($index)">
-                <mat-icon>close</mat-icon>
-              </button>
-            </div>
+      <div class="info-group">
+        <label>Technologies</label>
+        <div class="value techs-list">
+          @for (tid of data.company?.tech_ids; track tid) {
+          <span class="tech-badge">{{ techName(tid) }}</span>
+          } @empty {
+          <span class="value">—</span>
           }
         </div>
       </div>
-    </form>
+    </div>
+
+    <div class="view-section">
+      <div class="info-group">
+        <label>Location</label>
+        <div class="value"><mat-icon>location_on</mat-icon> {{ data.company?.location }}</div>
+      </div>
+      <div class="info-group">
+        <label>Website</label>
+        <div class="value">
+          <a [href]="data.company?.website" target="_blank" class="web-link">{{ data.company?.website }}
+            <mat-icon>open_in_new</mat-icon></a>
+        </div>
+      </div>
+      @if (data.company?.linkedin_url) {
+      <div class="info-group">
+        <label>LinkedIn</label>
+        <div class="value">
+          <a [href]="data.company?.linkedin_url" target="_blank" class="web-link linkedin">LinkedIn Profile
+            <mat-icon>link</mat-icon>
+          </a>
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (data.company?.address) {
+    <div class="view-section">
+      <div class="info-group">
+        <label>Full Address</label>
+        <div class="value"><mat-icon>map</mat-icon> {{ data.company?.address }}</div>
+      </div>
+    </div>
+    }
+
+    @if (data.company?.notes) {
+    <div class="view-section">
+      <div class="info-group">
+        <label>Notes</label>
+        <div class="value notes-box">{{ data.company?.notes }}</div>
+      </div>
+    </div>
+    }
+
+    @if (data.company?.hrs?.length) {
+    <div class="view-section hr-section">
+      <label class="section-label">HR Contacts</label>
+      <div class="hr-list">
+        @for (hr of data.company?.hrs; track hr.email) {
+        <div class="hr-card">
+          <div class="hr-main">
+            <div class="hr-name">{{ hr.name }}</div>
+            <div class="hr-role">{{ hr.role }}</div>
+          </div>
+          <div class="hr-contact">
+            @if (hr.email) { <span><mat-icon>email</mat-icon> {{ hr.email }}</span> }
+            @if (hr.phone) { <span><mat-icon>phone</mat-icon> {{ hr.phone }}</span> }
+            @if (hr.linkedin_url) {
+            <a [href]="hr.linkedin_url" target="_blank" class="hr-linkedin">
+              <mat-icon>link</mat-icon> LinkedIn Profile
+            </a>
+            }
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <form [formGroup]="form" class="edit-mode">
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Company name</mat-label>
+        <input matInput formControlName="name">
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Technologies *</mat-label>
+        <mat-select formControlName="tech_ids" multiple>
+          @for (t of data.techs; track t.id) {
+          <mat-option [value]="t.id">{{ t.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>City *</mat-label>
+        <mat-select formControlName="city" (valueChange)="onCityChange($event)">
+          @for (city of cities; track city) {
+          <mat-option [value]="city">{{ city }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Area</mat-label>
+        <mat-select formControlName="area">
+          <mat-option value="">None</mat-option>
+          @for (area of areas; track area) {
+          <mat-option [value]="area">{{ area }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Address</mat-label>
+      <input matInput formControlName="address" placeholder="123 Street, Landmark..."
+        (input)="onAddressInput($any($event.target).value)">
+      <mat-icon matSuffix>place</mat-icon>
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Website *</mat-label>
+        <input matInput formControlName="website" placeholder="https://…">
+        <mat-icon matSuffix>link</mat-icon>
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>LinkedIn URL</mat-label>
+        <input matInput formControlName="linkedin_url" placeholder="https://linkedin.com/company/…">
+        <mat-icon matSuffix>link</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Notes</mat-label>
+      <textarea matInput formControlName="notes" rows="1" placeholder="Add any notes..."></textarea>
+      <mat-icon matSuffix>notes</mat-icon>
+    </mat-form-field>
+
+    <div class="hr-edit-section">
+      <div class="hr-header">
+        <span>HR Contacts</span>
+        <button mat-stroked-button type="button" (click)="addHr()"><mat-icon>add</mat-icon> Add HR</button>
+      </div>
+
+      <div formArrayName="hrs">
+        @for (ctrl of hrs.controls; track $index) {
+        <div [formGroupName]="$index" class="hr-edit-card">
+          <div class="hr-edit-grid">
+            <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput
+                formControlName="name"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput
+                formControlName="email"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput
+                formControlName="phone"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Role</mat-label><input matInput
+                formControlName="role"></mat-form-field>
+            <mat-form-field appearance="outline" class="full-width"><mat-label>LinkedIn URL</mat-label>
+              <input matInput formControlName="linkedin_url" (input)="onLinkedinUrlInput($index)"></mat-form-field>
+          </div>
+          <button mat-icon-button color="warn" type="button" class="remove-hr" (click)="removeHr($index)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        }
+      </div>
+    </div>
+  </form>
   }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions">
   <button mat-button mat-dialog-close>{{ isViewOnly ? 'Close' : 'Cancel' }}</button>
   @if (!isViewOnly) {
-    <button mat-flat-button color="primary" (click)="save()">Save</button>
+  <button mat-flat-button color="primary" (click)="save()">Save</button>
   }
 </mat-dialog-actions>
-
-<style>
-  .dialog-header { display: flex; justify-content: space-between; align-items: center; padding-right: 8px; }
-  .dialog-content { width: 100%; max-width: 600px; padding-top: 16px !important; overflow-x: hidden; }
-  .view-mode { display: flex; flex-direction: column; gap: 20px; color: #1f2937; }
-  .view-section { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; }
-  .view-section:last-child { border-bottom: none; }
-  .main-info { align-items: center; }
-  .info-group label { display: block; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 4px; }
-  .info-group .value { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px; word-break: break-word; }
-  .info-group .value.name { font-size: 20px; font-weight: 700; color: #111827; }
-  .tech-badge { background: rgba(37, 99, 235, 0.15); color: #2563EB; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid rgba(37, 99, 235, 0.3); white-space: nowrap; margin-bottom: 4px; }
-  .techs-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .web-link { color: #2563EB; text-decoration: none; display: flex; align-items: center; gap: 4px; word-break: break-all; }
-  .web-link.linkedin { color: #0077B5; }
-  .web-link:hover { text-decoration: underline; }
-  .web-link mat-icon { font-size: 16px; width: 16px; height: 16px; }
-  .hr-linkedin { color: #0077B5; text-decoration: none; display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 500; }
-  .hr-linkedin:hover { text-decoration: underline; }
-  .hr-linkedin mat-icon { font-size: 14px; width: 14px; height: 14px; }
-  .notes-box { background: #f9fafb; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; white-space: pre-wrap; line-height: 1.5; color: #374151; }
-  .hr-section { grid-template-columns: 1fr; }
-  .section-label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 12px; }
-  .hr-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .hr-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-  .hr-name { font-weight: 600; color: #111827; }
-  .hr-role { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
-  .hr-contact { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4b5563; }
-  .hr-contact span { display: flex; align-items: center; gap: 6px; }
-  .hr-contact mat-icon { font-size: 14px; width: 14px; height: 14px; }
-  
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .hr-edit-section { margin-top: 24px; }
-  .hr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .hr-header span { font-weight: 600; color: #374151; font-size: 15px; }
-  .hr-edit-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 16px 8px; margin-bottom: 16px; position: relative; background: #f9fafb; transition: all 0.2s; }
-  .hr-edit-card:hover { border-color: #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-  .hr-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-  .remove-hr { position: absolute; top: 8px; right: 8px; }
-  .dialog-actions { padding: 16px 24px 24px; border-top: 1px solid #f3f4f6; }
-  mat-form-field { width: 100%; }
-  .full-width { grid-column: span 2; }
-</style>

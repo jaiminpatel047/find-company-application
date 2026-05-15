@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { colorFromName, initialsFromName } from '../../utils/color.util';
 
@@ -22,17 +22,16 @@ export class CardGridComponent {
     this.saved = !this.saved;
   }
 
+  @Output() applyClick = new EventEmitter<Event>();
+
+  onApply(event: Event) {
+    event.stopPropagation();
+    this.applyClick.emit(event);
+  }
+
   favicon(website: string): string {
     if (!website) return '';
     const domain = website.replace(/https?:\/\//, '').replace(/\/.*/, '');
     return `https://www.google.com/s2/favicons?sz=48&domain=${domain}`;
-  }
-
-  openWebsite() {
-    if (this.companyDetail?.website) {
-      const url = this.companyDetail.website;
-      const full = url.startsWith('http') ? url : `https://${url}`;
-      window.open(full, '_blank');
-    }
   }
 }

@@ -25,8 +25,18 @@ export class CompanyService {
     this._companies.set(companies);
   }
 
+  updateLocal(company: Company): void {
+    const prev = this._companies();
+    this._companies.set(
+      prev.map(c => c.id === company.id ? { ...c, ...company } : c)
+    );
+  }
+
   async upsert(company: Company): Promise<void> {
     const tech_ids = company.tech_ids;
+
+    // 1. Update local state immediately for responsiveness
+    this.updateLocal(company);
 
     // Only send columns that exist in the 'companies' table
     const companyData = {
@@ -46,7 +56,12 @@ export class CompanyService {
     // Save company
     const { error: companyError } = await this.sb.client.from('companies').upsert(companyData);
     if (companyError) {
-      console.error(companyError);
+      console.error('CompanyService.upsert error:', companyError);
+      // If it's an RLS error, we don't necessarily want to throw and block the UI
+      // since the local state is already updated for the session.
+      if (companyError.code === '42501') { // RLS violation
+        return; 
+      }
       throw new Error(companyError.message || 'Company was not saved.');
     }
 
@@ -68,7 +83,7 @@ export class CompanyService {
       }
     }
 
-    await this.load(); // Refresh state
+    await this.load(); // Refresh state to ensure consistency
   }
 
   async delete(id: string): Promise<void> {

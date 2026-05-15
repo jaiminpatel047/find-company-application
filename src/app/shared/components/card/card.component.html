@@ -24,9 +24,11 @@
 
   <!-- Footer -->
   <div class="card-footer">
-    <button class="visit-btn" (click)="openWebsite(); $event.stopPropagation()">
-      Visit ↗
-    </button>
+    <div style="display: flex; gap: 8px;">
+      <button class="visit-btn" (click)="onApply($event)">
+        Apply ↗
+      </button>
+    </div>
     <a class="details-link">
       Details <span>→</span>
     </a>

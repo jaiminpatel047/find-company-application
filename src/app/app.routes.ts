@@ -59,6 +59,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard.component')
           .then(m => m.DashboardComponent),
       },
+      {
+        path: 'email-templates',
+        loadComponent: () => import('./features/email-templates/email-template-list/email-template-list.component')
+          .then(m => m.EmailTemplateListComponent),
+      },
     ],
   },
 
