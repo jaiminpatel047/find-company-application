@@ -12,7 +12,11 @@ import { colorFromName, initialsFromName } from '../../../shared/utils/color.uti
 import { CardGridComponent } from '../../../shared/components/card/card.component';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { CompanyDetailDialogComponent } from '../../../features/companies/company-detail-dialog/company-detail-dialog.component';
+import { ApplyDialogComponent, ApplyDialogData, ApplyDialogResult } from '../../../features/companies/apply-dialog/apply-dialog.component';
 import { Company } from '../../../core/models/company.model';
+import { Application } from '../../../core/models/application.model';
+import { ApplicationService } from '../../../core/services/application.service';
+import { showSuccess, showError } from '../../../shared/utils/alert.util';
 
 const GRID_SIZE = 20;
 const LIST_SIZE = 8;
@@ -28,6 +32,7 @@ export class CompanyGridComponent implements OnInit {
   readonly companySvc = inject(CompanyService);
   readonly techSvc    = inject(TechnologyService);
   readonly locSvc     = inject(LocationService);
+  readonly appSvc     = inject(ApplicationService);
   readonly dialog     = inject(MatDialog);
 
   readonly color    = colorFromName;
@@ -172,6 +177,43 @@ export class CompanyGridComponent implements OnInit {
     e.stopPropagation();
     const full = url.startsWith('http') ? url : `https://${url}`;
     window.open(full, '_blank', 'noopener');
+  }
+
+  openApply(c: Company, event: Event): void {
+    event.stopPropagation();
+    const data: ApplyDialogData = { company: c };
+
+    this.dialog.open(ApplyDialogComponent, {width: '900px',maxWidth: '96vw',panelClass: 'apply-dialog-panel',data,
+      }).afterClosed()
+      .subscribe(async (result: ApplyDialogResult | undefined) => {
+        if (!result) return;   // user cancelled
+        try {
+          const now = new Date().toISOString();
+          const updated = { ...c, status: 'applied' as const, applied_at: now };
+          await this.companySvc.upsert(updated);
+
+          // Create application record if none exists
+          const existing = this.appSvc.apps().find(a => a.cid === c.id);
+          if (!existing) {
+            const app: Application = {
+              id: Date.now().toString(),
+              created_at: now,
+              cid: c.id,
+              pos: 'Job Application',
+              date: now,
+              status: 'Applied',
+              hr: c.hrs?.length ? c.hrs[0].name : '',
+              url: c.website || '',
+              notes: `Applied via email to ${result.applicantEmail}.`,
+            };
+            await this.appSvc.upsert(app);
+          }
+
+          await showSuccess('Applied!', `Successfully marked "${c.name}" as applied.`);
+        } catch (error) {
+          await showError('Failed to apply', error);
+        }
+      });
   }
 
    toggleView(): void { this.view.set(this.view() === 'grid' ? 'list' : 'grid'); }

@@ -22,10 +22,11 @@ import { HrService }                   from '../../../core/services/hr.service';
 import { Company }                     from '../../../core/models/company.model';
 import { Application }                 from '../../../core/models/application.model';
 import { CompanyDialogComponent, CompanyDialogData }           from '../company-dialog/company-dialog.component';
+import { ApplyDialogComponent, ApplyDialogData, ApplyDialogResult } from '../apply-dialog/apply-dialog.component';
 import { InitialsPipe }                from '../../../shared/pipes/initials.pipe';
 import { TimeAgoPipe }               from '../../../shared/pipes/time-ago.pipe';
 import { colorFromName, initialsFromName } from '../../../shared/utils/color.util';
-import { confirmDelete, confirmApply, showError, showSuccess } from '../../../shared/utils/alert.util';
+import { confirmDelete, showError, showSuccess } from '../../../shared/utils/alert.util';
 
 @Component({
   selector: 'app-company-list',
@@ -167,36 +168,45 @@ export class CompanyListComponent implements OnInit {
     }
   }
 
-  async onApply(c: Company): Promise<void> {
-    const confirmed = await confirmApply(c.name);
-    if (!confirmed) return;
+  onApply(c: Company): void {
+    const data: ApplyDialogData = { company: c };
+    this.dialog
+      .open(ApplyDialogComponent, {
+        width: '900px',
+        maxWidth: '96vw',
+        panelClass: 'apply-dialog-panel',
+        data,
+      })
+      .afterClosed()
+      .subscribe(async (result: ApplyDialogResult | undefined) => {
+        if (!result) return;   // user cancelled
+        try {
+          const now = new Date().toISOString();
+          const updated = { ...c, status: 'applied' as const, applied_at: now };
+          await this.companySvc.upsert(updated);
 
-    try {
-      const now = new Date().toISOString();
-      const updated = { ...c, status: 'applied' as const, applied_at: now };
-      await this.companySvc.upsert(updated);
+          // Create application record if none exists
+          const existing = this.appSvc.apps().find(a => a.cid === c.id);
+          if (!existing) {
+            const app: Application = {
+              id: Date.now().toString(),
+              created_at: now,
+              cid: c.id,
+              pos: 'Job Application',
+              date: now,
+              status: 'Applied',
+              hr: c.hrs?.length ? c.hrs[0].name : '',
+              url: c.website || '',
+              notes: `Applied via email to ${result.applicantEmail}.`,
+            };
+            await this.appSvc.upsert(app);
+          }
 
-      // Also create an application record automatically if none exists for this company
-      const existing = this.appSvc.apps().find(a => a.cid === c.id);
-      if (!existing) {
-        const app: Application = {
-          id: Date.now().toString(),
-          created_at: now,
-          cid: c.id,
-          pos: 'Job Application',
-          date: now,
-          status: 'Applied',
-          hr: c.hrs?.length ? c.hrs[0].name : '',
-          url: c.website || '',
-          notes: 'Marked as applied from company directory.'
-        };
-        await this.appSvc.upsert(app);
-      }
-
-      await showSuccess('Applied!', `Successfully marked "${c.name}" as applied.`);
-    } catch (error) {
-      await showError('Failed to apply', error);
-    }
+          await showSuccess('Applied!', `Successfully marked "${c.name}" as applied.`);
+        } catch (error) {
+          await showError('Failed to apply', error);
+        }
+      });
   }
 
   toggleView(): void { this.view = this.view === 'grid' ? 'list' : 'grid'; }

@@ -39,6 +39,7 @@ export class ShellComponent implements OnInit {
     { path: '/dashboard/applications', icon: 'send',        label: 'Applications' },
     { path: '/dashboard/technologies', icon: 'code',        label: 'Technologies' },
     { path: '/dashboard/locations',    icon: 'location_on', label: 'Locations'    },
+    { path: '/dashboard/email-templates', icon: 'mail',     label: 'Email Templates' },
     { path: '/dashboard/overview',     icon: 'bar_chart',   label: 'Dashboard'    },
   ];
 

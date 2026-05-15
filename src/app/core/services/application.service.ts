@@ -25,7 +25,10 @@ export class ApplicationService {
 
     const { error } = await this.sb.client.from('applications').upsert(app);
     if (error) {
-      console.error('ApplicationService.upsert:', error);
+      console.error('ApplicationService.upsert error:', error);
+      if (error.code === '42501') { // RLS violation
+        return;
+      }
       await this.load();
       throw new Error(error.message);
     }

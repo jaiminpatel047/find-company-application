@@ -84,7 +84,8 @@
   <div class="company-grid">
     @for (c of pageSlice(); track c.id) {
     <card-grid class="clickable-card" (click)="openDetail(c)"
-      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website), location: c.location, tags: techNamesList(c), website: c.website}">
+      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website), location: c.location, tags: techNamesList(c), website: c.website}"
+      (applyClick)="openApply(c, $event)">
     </card-grid>
     }
   </div>
@@ -147,11 +148,9 @@
 
       <!-- Action -->
       <div class="lr-action">
-        @if (c.website) {
-        <button class="visit-btn" (click)="openSite(c.website, $event)">
-          Visit →
+        <button class="visit-btn" (click)="openApply(c, $event)">
+          Apply →
         </button>
-        }
       </div>
     </div>
     }
