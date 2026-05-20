@@ -16,8 +16,15 @@
     <input matInput placeholder="Search templates by name or subject…" [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
+  @if (isSearchLoading) {
+    <div class="dashboard-search-loading">
+      <div class="dashboard-search-spinner"></div>
+      <span>Searching templates...</span>
+    </div>
+  }
+
   <!-- Empty state -->
-  @if (!filtered.length) {
+  @if (!isSearchLoading && !filtered.length) {
     <div class="empty">
       <mat-icon>description</mat-icon>
       <p>No email templates yet</p>
@@ -26,7 +33,7 @@
   }
 
   <!-- Table -->
-  @if (filtered.length) {
+  @if (!isSearchLoading && filtered.length) {
     <mat-table [dataSource]="pageSlice" style="border-radius:16px;overflow:hidden;margin-bottom:0;">
 
       <!-- Name column -->

@@ -71,8 +71,15 @@
     <input matInput placeholder="Search companies…" [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
+  @if (isSearchLoading) {
+    <div class="dashboard-search-loading">
+      <div class="dashboard-search-spinner"></div>
+      <span>Searching companies...</span>
+    </div>
+  }
+
   <!-- Empty -->
-  @if (!filtered.length) {
+  @if (!isSearchLoading && !filtered.length) {
 
     <div class="empty">
       <mat-icon>business</mat-icon>
@@ -85,7 +92,7 @@
   }
 
   <!-- Grid view -->
-  @if (view === 'grid' && filtered.length) {
+  @if (!isSearchLoading && view === 'grid' && filtered.length) {
 
     <div class="cards-grid">
 
@@ -138,7 +145,7 @@
   }
 
   <!-- Table view -->
-  @if (view === 'list' && filtered.length) {
+  @if (!isSearchLoading && view === 'list' && filtered.length) {
 
     <mat-table [dataSource]="pageSlice" class="company-table">
 
@@ -217,6 +224,8 @@
   }
 
   <!-- Pagination -->
-  <mat-paginator [length]="filtered.length" [pageSize]="pageSize" [pageSizeOptions]="[9, 18, 36]" (page)="onPage($event)" showFirstLastButtons></mat-paginator>
+  @if (!isSearchLoading) {
+    <mat-paginator [length]="filtered.length" [pageSize]="pageSize" [pageSizeOptions]="[9, 18, 36]" (page)="onPage($event)" showFirstLastButtons></mat-paginator>
+  }
 
 </div>

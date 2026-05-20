@@ -1,4 +1,4 @@
-import { Component, inject, OnInit }             from '@angular/core';
+import { Component, inject }             from '@angular/core';
 import { FormsModule }                   from '@angular/forms';
 import { MatTableModule }                from '@angular/material/table';
 import { MatButtonModule }               from '@angular/material/button';
@@ -16,8 +16,6 @@ import { LocationService }               from '../../../core/services/location.s
 import { Hr }                            from '../../../core/models/hr.model';
 import { InitialsPipe }                  from '../../../shared/pipes/initials.pipe';
 import { colorFromName }                 from '../../../shared/utils/color.util';
-import { Subject }                       from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'app-hr-list',
@@ -31,7 +29,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   templateUrl: './hr-list.component.html',
   styleUrl: './hr-list.component.css',
 })
-export class HrListComponent implements OnInit {
+export class HrListComponent {
   readonly hrSvc   = inject(HrService);
   readonly techSvc = inject(TechnologyService);
   readonly locSvc  = inject(LocationService);
@@ -39,7 +37,7 @@ export class HrListComponent implements OnInit {
   readonly colorFromName = colorFromName;
 
   search         = '';
-  private searchSubject = new Subject<string>();
+  isSearchLoading = false;
 
   industryFilter = '';
   cityFilter     = '';
@@ -48,18 +46,10 @@ export class HrListComponent implements OnInit {
   pageIndex      = 0;
   pageSize       = 9;
 
-  ngOnInit(): void {
-    this.searchSubject.pipe(
-      debounceTime(350),
-      distinctUntilChanged()
-    ).subscribe(val => {
-      this.search = val;
-      this.pageIndex = 0;
-    });
-  }
-
   onSearch(val: string): void {
-    this.searchSubject.next(val);
+    this.search = val;
+    this.pageIndex = 0;
+    this.isSearchLoading = false;
   }
 
   readonly displayedColumns = ['name', 'company', 'technology', 'email', 'phone', 'actions'];
