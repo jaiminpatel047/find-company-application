@@ -1,4 +1,4 @@
-import { Component, OnInit, inject }   from '@angular/core';
+import { Component, inject }           from '@angular/core';
 import { FormsModule }                 from '@angular/forms';
 import { MatTableModule }              from '@angular/material/table';
 import { MatButtonModule }             from '@angular/material/button';
@@ -11,8 +11,6 @@ import { MatCardModule }               from '@angular/material/card';
 import { MatTooltipModule }            from '@angular/material/tooltip';
 import { MatChipsModule }              from '@angular/material/chips';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { Subject }                  from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CompanyService }              from '../../../core/services/company.service';
 import { ApplicationService }          from '../../../core/services/application.service';
 import { TechnologyService }           from '../../../core/services/technology.service';
@@ -38,7 +36,7 @@ import { confirmDelete, showError, showSuccess } from '../../../shared/utils/ale
   templateUrl: './company-list.component.html',
   styleUrl: './company-list.component.css',
 })
-export class CompanyListComponent implements OnInit {
+export class CompanyListComponent {
   private readonly dialog = inject(MatDialog);
   private readonly sb     = inject(SupabaseService);
 
@@ -52,7 +50,7 @@ export class CompanyListComponent implements OnInit {
   readonly initialsFromName = initialsFromName;
 
   search         = '';
-  private searchSubject = new Subject<string>();
+  isSearchLoading = false;
 
   industryFilter = '';
   cityFilter     = '';
@@ -61,18 +59,10 @@ export class CompanyListComponent implements OnInit {
   pageIndex      = 0;
   pageSize       = 9;
 
-  async ngOnInit(): Promise<void> {
-    this.searchSubject.pipe(
-      debounceTime(350),
-      distinctUntilChanged()
-    ).subscribe(val => {
-      this.search = val;
-      this.pageIndex = 0;
-    });
-  }
-
   onSearch(val: string): void {
-    this.searchSubject.next(val);
+    this.search = val;
+    this.pageIndex = 0;
+    this.isSearchLoading = false;
   }
 
   get filtered(): Company[] {

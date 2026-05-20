@@ -64,7 +64,14 @@
     <input matInput placeholder="Search HR, company, email, phone..." [ngModel]="search" (ngModelChange)="onSearch($event)">
   </mat-form-field>
 
-  @if (!filtered.length) {
+  @if (isSearchLoading) {
+    <div class="dashboard-search-loading">
+      <div class="dashboard-search-spinner"></div>
+      <span>Searching HR contacts...</span>
+    </div>
+  }
+
+  @if (!isSearchLoading && !filtered.length) {
     <div class="empty">
       <mat-icon>badge</mat-icon>
       <p>No HR contacts found</p>
@@ -72,7 +79,7 @@
     </div>
   }
 
-  @if (view === 'grid' && filtered.length) {
+  @if (!isSearchLoading && view === 'grid' && filtered.length) {
     <div class="cards-grid">
       @for (hr of pageSlice; track hr.id) {
         <mat-card class="hr-card">
@@ -110,7 +117,7 @@
     </div>
   }
 
-  @if (view === 'list' && filtered.length) {
+  @if (!isSearchLoading && view === 'list' && filtered.length) {
     <mat-table [dataSource]="pageSlice" class="hr-table">
 
       <ng-container matColumnDef="name">
@@ -162,12 +169,14 @@
     </mat-table>
   }
 
-  <mat-paginator
-    [length]="filtered.length"
-    [pageSize]="pageSize"
-    [pageSizeOptions]="[9, 18, 36]"
-    (page)="onPage($event)"
-    showFirstLastButtons>
-  </mat-paginator>
+  @if (!isSearchLoading) {
+    <mat-paginator
+      [length]="filtered.length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[9, 18, 36]"
+      (page)="onPage($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  }
 
 </div>

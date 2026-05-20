@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,8 +12,6 @@ import { EmailTemplateService } from '../../../core/services/email-template.serv
 import { EmailTemplate } from '../../../core/models/email-template.model';
 import { EmailTemplateDialogComponent, EmailTemplateDialogData } from '../email-template-dialog/email-template-dialog.component';
 import { confirmDelete, showError, showSuccess } from '../../../shared/utils/alert.util';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'app-email-template-list',
@@ -21,27 +19,22 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   imports: [FormsModule,MatTableModule, MatButtonModule, MatIconModule,MatFormFieldModule, MatInputModule,MatDialogModule, MatTooltipModule, MatPaginatorModule,],
   templateUrl: './email-template-list.component.html',
 })
-export class EmailTemplateListComponent implements OnInit {
+export class EmailTemplateListComponent {
   private readonly dialog = inject(MatDialog);
   readonly tplSvc         = inject(EmailTemplateService);
 
   readonly displayedColumns = ['name', 'subject', 'actions'];
 
   search    = '';
-  private searchSubject = new Subject<string>();
+  isSearchLoading = false;
 
   pageIndex = 0;
   pageSize  = 9;
 
-  ngOnInit(): void {
-    this.searchSubject.pipe(debounceTime(350),distinctUntilChanged()).subscribe(val => {
-      this.search = val;
-      this.pageIndex = 0;
-    });
-  }
-
   onSearch(val: string): void {
-    this.searchSubject.next(val);
+    this.search = val;
+    this.pageIndex = 0;
+    this.isSearchLoading = false;
   }
 
   get filtered(): EmailTemplate[] {
