@@ -44,11 +44,6 @@
         <option [value]="c">{{ c }}</option>
         }
       </select>
-
-      <!-- View toggle -->
-      <button mat-icon-button (click)="toggleView()" matTooltip="Toggle view">
-        <mat-icon>{{ view() === 'grid' ? 'view_list' : 'grid_view' }}</mat-icon>
-      </button>
     </div>
   </div>
 
@@ -80,79 +75,13 @@
   }
 
   <!-- ═══ GRID VIEW ════════════════════════════════════════════════════════ -->
-  @if (!loading() && filtered().length && view() === 'grid') {
+  @if (!loading() && filtered().length) {
   <div class="company-grid">
     @for (c of pageSlice(); track c.id) {
     <card-grid class="clickable-card" (click)="openDetail(c)"
       [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website), location: c.location, tags: techNamesList(c), website: c.website}"
       (applyClick)="openApply(c, $event)">
     </card-grid>
-    }
-  </div>
-  }
-
-  <!-- ═══ LIST VIEW ════════════════════════════════════════════════════════ -->
-  @if (!loading() && filtered().length && view() === 'list') {
-  <div class="company-list">
-    <!-- Header row -->
-    <div class="list-header">
-      <div class="lh-name">Company Name</div>
-      <div class="lh-tech">Technology</div>
-      <div class="lh-city">City</div>
-      <div class="lh-site">Website</div>
-      <div class="lh-action"></div>
-    </div>
-
-    <!-- Data rows -->
-    @for (c of pageSlice(); track c.id) {
-    <div class="list-row clickable-row" (click)="openDetail(c)">
-      <!-- Company -->
-      <div class="lr-name">
-        <div class="lr-avatar" [style.background]="color(c.name)">
-          @if (c.website) {
-          <img [src]="favicon(c.website)" [alt]="c.name" (error)="$any($event.target).style.display='none'">
-          }
-          <span class="lr-avatar-fallback">{{ initials(c.name) }}</span>
-        </div>
-        <span>{{ c.name }}</span>
-      </div>
-
-      <!-- Technology -->
-      <div class="lr-tech">
-        <div style="display: flex; align-items: center; gap: 4px;">
-          @if (techNamesList(c).length) {
-            <span class="tech-badge" [style.color]="color(techNamesList(c)[0])" 
-              [style.background]="color(techNamesList(c)[0]) + '22'"
-              [style.border-color]="color(techNamesList(c)[0]) + '44'">
-              {{ techNamesList(c)[0] }}
-            </span>
-            @if (techNamesList(c).length > 1) {
-              <span class="more-tech-badge" [matTooltip]="techNamesList(c).join(', ')">
-                +{{ techNamesList(c).length - 1 }}
-              </span>
-            }
-          } @else {
-            <span>—</span>
-          }
-        </div>
-      </div>
-
-      <!-- City -->
-      <div class="lr-city">
-        <mat-icon>location_on</mat-icon>
-        {{ c.location || '—' }}
-      </div>
-
-      <!-- Website -->
-      <div class="lr-site">{{ c.website ? domain(c.website) : '—' }}</div>
-
-      <!-- Action -->
-      <div class="lr-action">
-        <button class="visit-btn" (click)="openApply(c, $event)">
-          Apply →
-        </button>
-      </div>
-    </div>
     }
   </div>
   }

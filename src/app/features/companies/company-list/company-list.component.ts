@@ -124,8 +124,16 @@ export class CompanyListComponent {
       .subscribe(async (result: Company | undefined) => {
         if (result) {
           try {
+            // 1. Save company first (to ensure company_id exists for HR rows)
             await this.companySvc.upsert(result);
+
+            // 2. Save HR rows — must happen BEFORE the next load() so the
+            //    company signal picks up the linked hrs in one go
             await this.hrSvc.replaceForCompany(result.id, result.hrs ?? []);
+
+            // 3. Reload companies so the grid reflects the freshly saved HRs
+            await this.companySvc.load();
+
             await showSuccess(
               isEdit ? 'Company updated' : 'Company added',
               isEdit ? 'Company data updated successfully.' : 'Company data inserted successfully.'
