@@ -64,6 +64,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/email-templates/email-template-list/email-template-list.component')
           .then(m => m.EmailTemplateListComponent),
       },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/users/user-list/user-list.component')
+          .then(m => m.UserListComponent),
+      },
     ],
   },
 

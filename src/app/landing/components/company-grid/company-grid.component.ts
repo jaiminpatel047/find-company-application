@@ -19,7 +19,6 @@ import { ApplicationService } from '../../../core/services/application.service';
 import { showSuccess, showError } from '../../../shared/utils/alert.util';
 
 const GRID_SIZE = 20;
-const LIST_SIZE = 8;
 
 @Component({
   selector: 'app-company-grid',
@@ -42,7 +41,6 @@ export class CompanyGridComponent implements OnInit {
   searchText  = signal('');
   activeTech  = signal('');
   activeCity  = signal('');
-  view        = signal<'grid' | 'list'>('list');
   pageIndex   = signal(0);
 
   get hasActive(): boolean {
@@ -78,23 +76,22 @@ export class CompanyGridComponent implements OnInit {
   });
 
   constructor() {
-    // Auto-reset to page 1 whenever filter changes OR view changes
+    // Auto-reset to page 1 whenever filter changes
     effect(() => {
       this.filtered(); // track filters
-      this.view();     // track view
       this.pageIndex.set(0);
     }, { allowSignalWrites: true });
   }
 
-  readonly pageSize = computed(() => this.view() === 'grid' ? GRID_SIZE : LIST_SIZE);
+  readonly pageSize = GRID_SIZE;
 
   readonly pageSlice = computed(() => {
-    const s = this.pageIndex() * this.pageSize();
-    return this.filtered().slice(s, s + this.pageSize());
+    const s = this.pageIndex() * this.pageSize;
+    return this.filtered().slice(s, s + this.pageSize);
   });
 
   readonly totalPages = computed(() => {
-    return Math.max(1, Math.ceil(this.filtered().length / this.pageSize()));
+    return Math.max(1, Math.ceil(this.filtered().length / this.pageSize));
   });
 
   readonly pageNumbers = computed(() => {
@@ -124,10 +121,6 @@ export class CompanyGridComponent implements OnInit {
 
   onCity(v: string): void {
     this.activeCity.set(v);
-  }
-
-  setView(v: 'grid' | 'list'): void {
-    this.view.set(v);
   }
 
   goPage(p: number): void   { this.pageIndex.set(p - 1); }
@@ -216,5 +209,4 @@ export class CompanyGridComponent implements OnInit {
       });
   }
 
-   toggleView(): void { this.view.set(this.view() === 'grid' ? 'list' : 'grid'); }
 }

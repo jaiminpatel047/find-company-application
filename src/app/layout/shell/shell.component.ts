@@ -34,13 +34,14 @@ export class ShellComponent implements OnInit {
   search = ''; userEmail = 'JT';
 
   readonly navItems: NavItem[] = [
-    { path: '/dashboard/companies',    icon: 'business',    label: 'Companies'    },
-    { path: '/dashboard/hrs',          icon: 'badge',       label: 'HR'           },
-    { path: '/dashboard/applications', icon: 'send',        label: 'Applications' },
-    { path: '/dashboard/technologies', icon: 'code',        label: 'Technologies' },
-    { path: '/dashboard/locations',    icon: 'location_on', label: 'Locations'    },
-    { path: '/dashboard/email-templates', icon: 'mail',     label: 'Email Templates' },
-    { path: '/dashboard/overview',     icon: 'bar_chart',   label: 'Dashboard'    },
+    { path: '/dashboard/companies',       icon: 'business',           label: 'Companies'       },
+    { path: '/dashboard/hrs',             icon: 'badge',              label: 'HR'              },
+    { path: '/dashboard/applications',    icon: 'send',               label: 'Applications'    },
+    { path: '/dashboard/technologies',    icon: 'code',               label: 'Technologies'    },
+    { path: '/dashboard/locations',       icon: 'location_on',        label: 'Locations'       },
+    { path: '/dashboard/email-templates', icon: 'mail',               label: 'Email Templates' },
+    { path: '/dashboard/users',           icon: 'group',              label: 'Users'           },
+    { path: '/dashboard/overview',        icon: 'bar_chart',          label: 'Dashboard'       },
   ];
 
   

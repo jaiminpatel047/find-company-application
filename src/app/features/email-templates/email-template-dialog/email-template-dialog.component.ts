@@ -61,9 +61,12 @@ export class EmailTemplateDialogComponent {
     if (!this.tplName.trim() || !this.tplSubject.trim() || !this.tplBody.trim()) return;
 
     const result: EmailTemplate = {
-      name: this.tplName.trim(),
+      // preserve id & created_at when editing so upsert updates instead of inserting
+      ...(this.data.template?.id       ? { id: this.data.template.id }             : {}),
+      ...(this.data.template?.created_at ? { created_at: this.data.template.created_at } : {}),
+      name:    this.tplName.trim(),
       subject: this.tplSubject.trim(),
-      body: this.tplBody.trim(),
+      body:    this.tplBody.trim(),
     };
 
     this.dialogRef.close(result);

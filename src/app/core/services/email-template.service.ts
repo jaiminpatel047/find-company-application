@@ -32,7 +32,6 @@ export class EmailTemplateService {
   // ---------- CREATE / UPDATE ----------
   async upsert(t: EmailTemplate): Promise<void> {
     try {
-debugger
       const { error } = await this.sb.client.from('email_templates').upsert(t);
 
       if (error) {
