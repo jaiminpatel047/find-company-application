@@ -24,14 +24,13 @@ interface NavItem { path: string; icon: string; label: string; }
   selector: 'app-shell',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule,
-    MatToolbarModule, MatSidenavModule, MatListModule,MatIconModule, MatButtonModule, MatInputModule, MatFormFieldModule, 
-    MatTooltipModule,],
+    MatToolbarModule, MatSidenavModule, MatListModule, MatIconModule,
+    MatButtonModule, MatInputModule, MatFormFieldModule, MatTooltipModule,],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css',
 })
-
 export class ShellComponent implements OnInit {
-  search = ''; userEmail = 'JT'; userRole = 'user';
+  userEmail = 'JT';
 
   readonly allNavItems: NavItem[] = [
     { path: '/dashboard/companies',       icon: 'business',           label: 'Companies'       },
@@ -44,7 +43,22 @@ export class ShellComponent implements OnInit {
     { path: '/dashboard/overview',        icon: 'bar_chart',          label: 'Dashboard'       },
   ];
 
-  navItems: NavItem[] = [];
+  // Profile nav item — always visible to everyone
+  readonly profileNavItem: NavItem = { path: '/dashboard/profile', icon: 'manage_accounts', label: 'My Profile' };
+
+  // Computed from the live signal so it reacts instantly without needing a stored array
+  get navItems(): NavItem[] {
+    const role = this.sb.userRole();
+    if (role === 'admin') {
+      return [...this.allNavItems, this.profileNavItem];
+    }
+    return [
+      ...this.allNavItems.filter(i =>
+        ['Companies', 'Applications', 'Dashboard'].includes(i.label)
+      ),
+      this.profileNavItem,
+    ];
+  }
 
   constructor(
     private companySvc: CompanyService,
@@ -57,24 +71,12 @@ export class ShellComponent implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
-    // Load user
+    // Load user email and cache role in the singleton service
     const { data } = await this.sb.client.auth.getUser();
     this.userEmail = data.user?.email ?? 'Unknown User';
+    await this.sb.loadUserRole();
 
-    if (data.user?.id) {
-      const { data: profile } = await this.sb.client.from('users').select('role').eq('id', data.user.id).single();
-      this.userRole = profile?.role ?? 'user';
-    }
-
-    if (this.userRole === 'admin') {
-      this.navItems = [...this.allNavItems];
-    } else {
-      this.navItems = this.allNavItems.filter(i => 
-        ['Companies', 'Applications', 'Dashboard'].includes(i.label)
-      );
-    }
-
-    // Load all data in parallel for optimization
+    // Load all data in parallel
     try {
       await Promise.all([
         this.companySvc.load(),
@@ -92,7 +94,7 @@ export class ShellComponent implements OnInit {
     return this.userEmail.slice(0, 2).toUpperCase();
   }
 
-  logout(): void { 
-    this.router.navigate(['/logout']); 
+  logout(): void {
+    this.router.navigate(['/logout']);
   }
 }

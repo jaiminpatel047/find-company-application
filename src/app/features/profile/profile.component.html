@@ -1,0 +1,115 @@
+<div class="profile-page">
+
+  <!-- Page header -->
+  <div class="page-header">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="card-icon">person</mat-icon>
+          <mat-card-title>Personal Information</mat-card-title>
+        </mat-card-header>
+  </div>
+
+  <div>
+    <div class="forms-col">
+      <mat-card class="form-card">
+        <mat-card-content>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half">
+              <mat-label>First Name</mat-label>
+              <input matInput [(ngModel)]="firstName" placeholder="John" id="profile-first-name" />
+              <mat-icon matSuffix>badge</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half">
+              <mat-label>Last Name</mat-label>
+              <input matInput [(ngModel)]="lastName" placeholder="Doe" id="profile-last-name" />
+              <mat-icon matSuffix>badge</mat-icon>
+            </mat-form-field>
+          </div>
+
+           <div class="form-row">
+            <mat-form-field appearance="outline" class="half">
+              <mat-label>Email</mat-label>
+              <input matInput [value]="email" disabled id="profile-email" />
+              <mat-icon matSuffix>mail</mat-icon>
+              <mat-hint>Email cannot be changed here</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half">
+              <mat-label>Phone Number</mat-label>
+              <input matInput [(ngModel)]="phone" placeholder="9876543210" id="profile-phone" />
+              <mat-icon matSuffix>phone</mat-icon>
+            </mat-form-field>
+           </div>
+          
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Address</mat-label>
+            <input matInput [(ngModel)]="address" placeholder="City, State, Country" id="profile-address" />
+            <mat-icon matSuffix>location_on</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>LinkedIn URL</mat-label>
+            <input matInput [(ngModel)]="linkedinUrl" placeholder="https://linkedin.com/in/your-profile" id="profile-linkedin" />
+            <mat-icon matSuffix>link</mat-icon>
+          </mat-form-field>
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+          <button mat-flat-button id="save-profile-btn" [disabled]="savingProfile" (click)="saveProfile()">
+            <mat-icon>{{ savingProfile ? 'hourglass_empty' : 'save' }}</mat-icon>
+            {{ savingProfile ? 'Saving…' : 'Save Changes' }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="card-icon card-icon--security">lock</mat-icon>
+          <mat-card-title>Change Password</mat-card-title>
+          <mat-card-subtitle>Choose a strong password of at least 6 characters</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>New Password</mat-label>
+            <input matInput [type]="hideNew ? 'password' : 'text'"
+                   [(ngModel)]="newPassword"
+                   placeholder="Enter new password"
+                   id="profile-new-password" />
+            <button mat-icon-button matSuffix (click)="hideNew = !hideNew" type="button"
+                    [matTooltip]="hideNew ? 'Show password' : 'Hide password'">
+              <mat-icon>{{ hideNew ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Confirm New Password</mat-label>
+            <input matInput [type]="hideConfirm ? 'password' : 'text'"
+                   [(ngModel)]="confirmPassword"
+                   placeholder="Re-enter new password"
+                   id="profile-confirm-password" />
+            <button mat-icon-button matSuffix (click)="hideConfirm = !hideConfirm" type="button"
+                    [matTooltip]="hideConfirm ? 'Show password' : 'Hide password'">
+              <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="newPassword && confirmPassword && newPassword !== confirmPassword">
+              Passwords do not match
+            </mat-error>
+          </mat-form-field>
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+          <button mat-flat-button color="warn" id="change-password-btn"
+                  [disabled]="savingPassword || !newPassword || !confirmPassword"
+                  (click)="changePassword()">
+            <mat-icon>{{ savingPassword ? 'hourglass_empty' : 'lock_reset' }}</mat-icon>
+            {{ savingPassword ? 'Updating…' : 'Update Password' }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+    </div>
+  </div>
+
+</div>

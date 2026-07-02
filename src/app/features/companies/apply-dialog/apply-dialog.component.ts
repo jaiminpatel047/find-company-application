@@ -83,24 +83,30 @@ export class ApplyDialogComponent implements OnInit {
       this.selectedTemplateId = list[0].id;
     }
 
-    try {
-      const { data: { session } } = await this.sb.client.auth.getSession();
-      if (session?.user?.id) {
-        const { data: userProfile } = await this.sb.client
-          .from('users')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-          
-        if (userProfile) {
-          this.applicantName = `${userProfile.first_name || ''} ${userProfile.last_name || ''}`.trim();
-          this.applicantEmail = userProfile.email || session.user.email || '';
-        } else if (session.user.email) {
-          this.applicantEmail = session.user.email;
+    // Read cached profile from the singleton — instant, no DB call needed
+    const profile = this.sb.userProfile();
+    if (profile) {
+      this.applicantName  = `${profile.first_name} ${profile.last_name}`.trim();
+      this.applicantEmail = profile.email;
+      this.applicantPhone = profile.phone ?? '';
+    } else {
+      // Fallback: fetch from DB if cache is somehow empty
+      try {
+        const { data: { session } } = await this.sb.client.auth.getSession();
+        if (session?.user?.id) {
+          const { data: userProfile } = await this.sb.client
+            .from('users').select('*').eq('id', session.user.id).single();
+          if (userProfile) {
+            this.applicantName  = `${userProfile.first_name || ''} ${userProfile.last_name || ''}`.trim();
+            this.applicantEmail = userProfile.email || session.user.email || '';
+            this.applicantPhone = userProfile.phone ?? '';
+          } else if (session.user.email) {
+            this.applicantEmail = session.user.email;
+          }
         }
+      } catch (e) {
+        console.error('Failed to pre-fill user profile:', e);
       }
-    } catch (e) {
-      console.error('Failed to pre-fill user profile:', e);
     }
   }
 

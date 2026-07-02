@@ -13,6 +13,7 @@ import { MatPaginatorModule, PageEvent }                  from '@angular/materia
 import { DatePipe }                      from '@angular/common';
 import { ApplicationService }         from '../../../core/services/application.service';
 import { CompanyService }             from '../../../core/services/company.service';
+import { SupabaseService }            from '../../../core/services/supabase.service';
 import { Application, AppStatus }     from '../../../core/models/application.model';
 import { ApplicationDialogComponent, ApplicationDialogData }      from '../application-dialog/application-dialog.component';
 import { StatusUpdateDialogComponent, StatusUpdateDialogData }     from '../status-update-dialog/status-update-dialog.component';
@@ -39,13 +40,21 @@ export class ApplicationListComponent {
   private readonly dialog = inject(MatDialog);
   readonly appSvc         = inject(ApplicationService);
   readonly companySvc     = inject(CompanyService);
+  private readonly sb     = inject(SupabaseService);
 
   readonly colorFromName    = colorFromName;
   readonly initialsFromName = initialsFromName;
   readonly daysAgo          = daysAgo;
 
   readonly statuses: (AppStatus | '')[] = ['', 'Applied', 'Interview', 'Offered', 'Rejected', 'Hired'];
-  readonly displayedColumns = ['company', 'date', 'days', 'status', 'hr', 'actions'];
+
+  // Read role from singleton cache — instant, no async
+  get userRole(): string { return this.sb.userRole(); }
+  get displayedColumns(): string[] {
+    return this.userRole === 'admin'
+      ? ['company', 'date', 'days', 'status', 'hr', 'actions']
+      : ['company', 'date', 'days', 'status', 'hr'];
+  }
 
   search        = '';
   isSearchLoading = false;
