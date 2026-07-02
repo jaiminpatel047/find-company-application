@@ -40,15 +40,6 @@ export class LoginComponent {
 
   }
 
-async isAdmin(): Promise<boolean> {
-
-  const { data: { user }} = await this.sb.client.auth.getUser();
-
-  if (!user) return false;
-  const { data, error } = await this.sb.client.from('admin_users').select('*').eq('user_id', user.id).single();
-
-  return !!data;
-}
 
   async submit(): Promise<void> {
     if (this.form.invalid) {
@@ -68,13 +59,6 @@ async isAdmin(): Promise<boolean> {
         throw new Error(error.message);
       }
 
-      const admin = await this.isAdmin();
-
-      if (!admin) {
-        await this.sb.client.auth.signOut();
-        throw new Error('Admin access only');
-      }
-
       await Swal.fire({
         toast: true, 
         position: 'top-end', 
@@ -89,8 +73,8 @@ async isAdmin(): Promise<boolean> {
     } catch (err: any) {
       console.error('Login error:', err);
       await Swal.fire({
-        icon: err.message === 'Admin access only' ? 'warning' : 'error',
-        title: err.message === 'Admin access only' ? 'Access Denied' : 'Login Failed',
+        icon: 'error',
+        title: 'Login Failed',
         text: err.message
       });
     } finally {
