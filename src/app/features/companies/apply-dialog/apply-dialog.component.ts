@@ -12,6 +12,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Company } from '../../../core/models/company.model';
 import { EmailTemplate } from '../../../core/models/email-template.model';
 import { EmailTemplateService } from '../../../core/services/email-template.service';
+import { SupabaseService } from '../../../core/services/supabase.service';
 
 export interface ApplyDialogData {
   company: Company;
@@ -33,6 +34,7 @@ export interface ApplyDialogResult {
 })
 export class ApplyDialogComponent implements OnInit {
   readonly tplSvc = inject(EmailTemplateService);
+  readonly sb = inject(SupabaseService);
 
   // ── applicant info ──
   applicantName = '';
@@ -74,11 +76,31 @@ export class ApplyDialogComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: ApplyDialogData,
   ) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     // Pre-select first template if only one exists
     const list = this.tplSvc.templates();
     if (list.length === 1 && list[0].id) {
       this.selectedTemplateId = list[0].id;
+    }
+
+    try {
+      const { data: { session } } = await this.sb.client.auth.getSession();
+      if (session?.user?.id) {
+        const { data: userProfile } = await this.sb.client
+          .from('users')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+          
+        if (userProfile) {
+          this.applicantName = `${userProfile.first_name || ''} ${userProfile.last_name || ''}`.trim();
+          this.applicantEmail = userProfile.email || session.user.email || '';
+        } else if (session.user.email) {
+          this.applicantEmail = session.user.email;
+        }
+      }
+    } catch (e) {
+      console.error('Failed to pre-fill user profile:', e);
     }
   }
 
