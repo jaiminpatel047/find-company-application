@@ -8,6 +8,7 @@ import { MatInputModule }       from '@angular/material/input';
 import { MatIconModule }        from '@angular/material/icon';
 import { MatSelectModule }      from '@angular/material/select';
 import { MatDividerModule }     from '@angular/material/divider';
+import { MatCheckboxModule }    from '@angular/material/checkbox';
 import { UserProfile }          from '../../../core/models/user-profile.model';
 
 export interface UserDialogData {
@@ -19,7 +20,7 @@ export interface UserDialogData {
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatDialogModule, MatButtonModule,
-    MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatDividerModule
+    MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, MatDividerModule, MatCheckboxModule
   ],
   templateUrl: './user-dialog.component.html',
   styleUrl:    './user-dialog.component.scss',
@@ -32,8 +33,10 @@ export class UserDialogComponent {
   address     = '';
   linkedinUrl = '';
   role        = 'user';
+  password    = '';
+  autoGenPassword = false;
 
-  readonly roles = ['user', 'admin', 'manager'];
+  readonly roles = ['user', 'admin'];
 
   get isEdit(): boolean { return !!this.data.user; }
 
@@ -51,10 +54,19 @@ export class UserDialogComponent {
     }
   }
 
+  generatePassword(): void {
+    if (this.autoGenPassword) {
+      this.password = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8).toUpperCase() + '!';
+    } else {
+      this.password = '';
+    }
+  }
+
   save(): void {
     if (!this.firstName.trim() || !this.lastName.trim() || !this.email.trim()) return;
+    if (!this.isEdit && !this.password.trim()) return;
 
-    const result: UserProfile = {
+    const result: UserProfile & { password?: string } = {
       ...(this.data.user?.id         ? { id: this.data.user.id }                 : { id: crypto.randomUUID() }),
       ...(this.data.user?.created_at ? { created_at: this.data.user.created_at } : {}),
       first_name:   this.firstName.trim(),
@@ -64,6 +76,10 @@ export class UserDialogComponent {
       linkedin_url: this.linkedinUrl.trim() || undefined,
       role:         this.role,
     };
+
+    if (!this.isEdit) {
+      result.password = this.password.trim();
+    }
 
     this.dialogRef.close(result);
   }

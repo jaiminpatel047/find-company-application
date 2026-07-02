@@ -31,9 +31,9 @@ interface NavItem { path: string; icon: string; label: string; }
 })
 
 export class ShellComponent implements OnInit {
-  search = ''; userEmail = 'JT';
+  search = ''; userEmail = 'JT'; userRole = 'user';
 
-  readonly navItems: NavItem[] = [
+  readonly allNavItems: NavItem[] = [
     { path: '/dashboard/companies',       icon: 'business',           label: 'Companies'       },
     { path: '/dashboard/hrs',             icon: 'badge',              label: 'HR'              },
     { path: '/dashboard/applications',    icon: 'send',               label: 'Applications'    },
@@ -44,7 +44,7 @@ export class ShellComponent implements OnInit {
     { path: '/dashboard/overview',        icon: 'bar_chart',          label: 'Dashboard'       },
   ];
 
-  
+  navItems: NavItem[] = [];
 
   constructor(
     private companySvc: CompanyService,
@@ -60,6 +60,19 @@ export class ShellComponent implements OnInit {
     // Load user
     const { data } = await this.sb.client.auth.getUser();
     this.userEmail = data.user?.email ?? 'Unknown User';
+
+    if (data.user?.id) {
+      const { data: profile } = await this.sb.client.from('users').select('role').eq('id', data.user.id).single();
+      this.userRole = profile?.role ?? 'user';
+    }
+
+    if (this.userRole === 'admin') {
+      this.navItems = [...this.allNavItems];
+    } else {
+      this.navItems = this.allNavItems.filter(i => 
+        ['Companies', 'Applications', 'Dashboard'].includes(i.label)
+      );
+    }
 
     // Load all data in parallel for optimization
     try {

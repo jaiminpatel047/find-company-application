@@ -11,6 +11,7 @@ import { MatTooltipModule }          from '@angular/material/tooltip';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatChipsModule }            from '@angular/material/chips';
 import { UserService }               from '../../../core/services/user.service';
+import { SupabaseService }           from '../../../core/services/supabase.service';
 import { UserProfile }               from '../../../core/models/user-profile.model';
 import { UserDialogComponent, UserDialogData } from '../user-dialog/user-dialog.component';
 import { colorFromName, initialsFromName }      from '../../../shared/utils/color.util';
@@ -32,6 +33,7 @@ import { confirmDelete, showError, showSuccess } from '../../../shared/utils/ale
 export class UserListComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   readonly userSvc        = inject(UserService);
+  readonly sb             = inject(SupabaseService);
 
   readonly color    = colorFromName;
   readonly initials = initialsFromName;
@@ -94,10 +96,20 @@ export class UserListComponent implements OnInit {
       data,
     })
     .afterClosed()
-    .subscribe(async (result: UserProfile | undefined) => {
+    .subscribe(async (result: UserProfile & { password?: string } | undefined) => {
       if (!result) return;
       try {
-        await this.userSvc.upsert(result);
+        if (!isEdit && result.password) {
+          const { data, error } = await this.sb.adminCreateAuthUser(result.email, result.password);
+          if (error) throw new Error(error.message);
+          if (data.user) {
+            result.id = data.user.id;
+          }
+        }
+
+        const { password, ...profileData } = result;
+        await this.userSvc.upsert(profileData as UserProfile);
+
         await showSuccess(
           isEdit ? 'User updated' : 'User added',
           isEdit ? 'User details updated successfully.' : 'New user created successfully.',

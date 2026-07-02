@@ -55,6 +55,20 @@
       <input matInput [(ngModel)]="linkedinUrl" placeholder="https://linkedin.com/in/johndoe">
     </mat-form-field>
 
+    <!-- Password (only for new users) -->
+    @if (!isEdit) {
+      <div style="margin-bottom: 16px;">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input matInput [(ngModel)]="password" placeholder="Enter password" required [disabled]="autoGenPassword">
+        </mat-form-field>
+        <mat-checkbox [(ngModel)]="autoGenPassword" (change)="generatePassword()" style="margin-top: 8px;">
+          Auto-generate password
+        </mat-checkbox>
+      </div>
+    }
+
     <!-- Role -->
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
       <mat-label>Role</mat-label>
@@ -74,7 +88,7 @@
   <div class="dialog-footer">
     <button mat-stroked-button (click)="dialogRef.close()">Cancel</button>
     <button mat-flat-button color="primary"
-            [disabled]="!firstName.trim() || !lastName.trim() || !email.trim()"
+            [disabled]="!firstName.trim() || !lastName.trim() || !email.trim() || (!isEdit && !password.trim())"
             (click)="save()">
       <mat-icon>{{ isEdit ? 'save' : 'person_add' }}</mat-icon>
       {{ isEdit ? 'Save Changes' : 'Add User' }}

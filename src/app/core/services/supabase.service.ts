@@ -38,6 +38,21 @@ export class SupabaseService {
     return await this.supabase.auth.getUser();
   }
 
+  // Admin user creation using a secondary client so it doesn't overwrite the admin's session
+  async adminCreateAuthUser(email: string, password: string): Promise<{ data: any, error: any }> {
+    const adminAuthClient = createClient(
+      environment.supabaseUrl,
+      environment.supabaseKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
+    );
+    return await adminAuthClient.auth.signUp({ email, password });
+  }
+
   // ================= COMPANIES =================
 
   async getCompanies() {
