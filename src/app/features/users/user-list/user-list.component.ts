@@ -102,9 +102,12 @@ export class UserListComponent implements OnInit {
         if (!isEdit && result.password) {
           const { data, error } = await this.sb.adminCreateAuthUser(result.email, result.password);
           if (error) throw new Error(error.message);
-          if (data.user) {
-            result.id = data.user.id;
+          
+          if (!data.user) {
+            throw new Error('Email is already registered or sign-up failed.');
           }
+          
+          result.id = data.user.id;
         }
 
         const { password, ...profileData } = result;
