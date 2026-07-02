@@ -1,15 +1,9 @@
+<div class="section-bar">
+  <span style="font-size:15px;font-weight:500;">Personal Information</span>
+</div>
+
 <div class="profile-page">
-
-  <!-- Page header -->
-  <div class="page-header">
-        <mat-card-header>
-          <mat-icon mat-card-avatar class="card-icon">person</mat-icon>
-          <mat-card-title>Personal Information</mat-card-title>
-        </mat-card-header>
-  </div>
-
-  <div>
-    <div class="forms-col">
+  <div class="forms-col">
       <mat-card class="form-card">
         <mat-card-content>
           <div class="form-row">
@@ -65,7 +59,6 @@
 
       <mat-card class="form-card">
         <mat-card-header>
-          <mat-icon mat-card-avatar class="card-icon card-icon--security">lock</mat-icon>
           <mat-card-title>Change Password</mat-card-title>
           <mat-card-subtitle>Choose a strong password of at least 6 characters</mat-card-subtitle>
         </mat-card-header>
@@ -89,10 +82,12 @@
                    [(ngModel)]="confirmPassword"
                    placeholder="Re-enter new password"
                    id="profile-confirm-password" />
+
             <button mat-icon-button matSuffix (click)="hideConfirm = !hideConfirm" type="button"
                     [matTooltip]="hideConfirm ? 'Show password' : 'Hide password'">
               <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
+
             <mat-error *ngIf="newPassword && confirmPassword && newPassword !== confirmPassword">
               Passwords do not match
             </mat-error>
@@ -110,6 +105,5 @@
       </mat-card>
 
     </div>
-  </div>
 
 </div>
