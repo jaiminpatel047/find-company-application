@@ -24,9 +24,11 @@
       </mat-select>
     </mat-form-field>
 
-    <button mat-flat-button (click)="openDialog()">
-      <mat-icon>add</mat-icon> Log application
-    </button>
+    @if (userRole === 'admin') {
+      <button mat-flat-button (click)="openDialog()">
+        <mat-icon>add</mat-icon> Log application
+      </button>
+    }
   </div>
 
 </div>
@@ -119,15 +121,17 @@
           Actions
         </mat-header-cell>
         <mat-cell *matCellDef="let a" style="width:110px;justify-content:flex-end;">
-          <button mat-icon-button matTooltip="Update status" (click)="openStatusDialog(a)">
-            <mat-icon>sync</mat-icon>
-          </button>
-          <button mat-icon-button matTooltip="Edit" (click)="openDialog(a)">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(a)">
-            <mat-icon>delete</mat-icon>
-          </button>
+          @if (userRole === 'admin') {
+            <button mat-icon-button matTooltip="Update status" (click)="openStatusDialog(a)">
+              <mat-icon>sync</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Edit" (click)="openDialog(a)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(a)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
         </mat-cell>
       </ng-container>
 

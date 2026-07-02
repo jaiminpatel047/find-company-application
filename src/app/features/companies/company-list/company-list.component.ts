@@ -59,6 +59,13 @@ export class CompanyListComponent {
   pageIndex      = 0;
   pageSize       = 9;
 
+  get userRole(): string { return this.sb.userRole(); }
+  get displayedColumns(): string[] {
+    return this.userRole === 'admin'
+      ? ['name', 'industry', 'location', 'hr', 'status', 'actions']
+      : ['name', 'industry', 'location', 'hr', 'status'];
+  }
+
   onSearch(val: string): void {
     this.search = val;
     this.pageIndex = 0;

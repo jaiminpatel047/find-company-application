@@ -54,10 +54,12 @@
       <mat-icon>{{ view === 'grid' ? 'view_list' : 'grid_view' }}</mat-icon>
     </button>
 
-    <button mat-flat-button (click)="openDialog()">
-        <mat-icon>add</mat-icon>
-        New company
+    @if (userRole === 'admin') {
+      <button mat-flat-button (click)="openDialog()">
+          <mat-icon>add</mat-icon>
+          New company
       </button>
+    }
 
   </div>
 
@@ -131,12 +133,14 @@
                 <mat-icon>send</mat-icon> Apply
               </button>
             }
-            <button mat-icon-button matTooltip="Edit" (click)="openDialog(c)">
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(c)">
-              <mat-icon>delete</mat-icon>
-            </button>
+            @if (userRole === 'admin') {
+              <button mat-icon-button matTooltip="Edit" (click)="openDialog(c)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(c)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
           </mat-card-actions>
         </mat-card>
       }
@@ -206,18 +210,20 @@
         <mat-header-cell *matHeaderCellDef class="table-actions-header">Actions</mat-header-cell>
 
         <mat-cell *matCellDef="let c" class="table-actions-cell">
-          <button mat-icon-button matTooltip="Edit" (click)="openDialog(c)">
-            <mat-icon>edit</mat-icon>
-          </button>
+          @if (userRole === 'admin') {
+            <button mat-icon-button matTooltip="Edit" (click)="openDialog(c)">
+              <mat-icon>edit</mat-icon>
+            </button>
 
-          <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(c)">
-            <mat-icon>delete</mat-icon>
-          </button>
+            <button mat-icon-button matTooltip="Delete" color="warn" (click)="onDelete(c)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
         </mat-cell>
 
       </ng-container>
-      <mat-header-row *matHeaderRowDef="['name', 'industry', 'location', 'hr', 'status', 'actions']"></mat-header-row>
-      <mat-row *matRowDef="let row; columns: ['name', 'industry', 'location', 'hr', 'status', 'actions']"></mat-row>
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns"></mat-row>
 
     </mat-table>
 

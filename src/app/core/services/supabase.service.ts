@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../../environments/environment';
 
@@ -9,11 +9,41 @@ export class SupabaseService {
 
   private supabase: SupabaseClient;
 
+  // Cached role — set once by ShellComponent on login, read synchronously by all components
+  readonly userRole = signal<string>('user');
+
+  // Cached user profile — set once on login, read synchronously everywhere
+  readonly userProfile = signal<{ first_name: string; last_name: string; email: string; phone?: string } | null>(null);
+
   constructor() {
     this.supabase = createClient(
       environment.supabaseUrl,
       environment.supabaseKey
     );
+  }
+
+  /** Load and cache the current user's role. Call once from ShellComponent. */
+  async loadUserRole(): Promise<string> {
+    const { data } = await this.supabase.auth.getUser();
+    if (data.user?.id) {
+      const { data: profile } = await this.supabase.from('users').select('*').eq('id', data.user.id).single();
+      const role = profile?.role ?? 'user';
+      this.userRole.set(role);
+      // Also cache the profile while we have it
+      if (profile) {
+        this.userProfile.set({
+          first_name: profile.first_name ?? '',
+          last_name:  profile.last_name  ?? '',
+          email:      profile.email      ?? data.user.email ?? '',
+          phone:      profile.phone      ?? '',
+        });
+      } else {
+        this.userProfile.set({ first_name: '', last_name: '', email: data.user.email ?? '', phone: '' });
+      }
+      return role;
+    }
+    this.userRole.set('user');
+    return 'user';
   }
 
   get client(): SupabaseClient {

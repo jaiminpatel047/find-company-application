@@ -69,6 +69,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/users/user-list/user-list.component')
           .then(m => m.UserListComponent),
       },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile.component')
+          .then(m => m.ProfileComponent),
+      },
     ],
   },
 
