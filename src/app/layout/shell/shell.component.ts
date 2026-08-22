@@ -15,6 +15,7 @@ import { ApplicationService }        from '../../core/services/application.servi
 import { TechnologyService }         from '../../core/services/technology.service';
 import { LocationService }           from '../../core/services/location.service';
 import { HrService }                 from '../../core/services/hr.service';
+import { UserService }               from '../../core/services/user.service';
 import { SupabaseService }           from '../../core/services/supabase.service';
 import { Router }                    from '@angular/router';
 
@@ -66,6 +67,7 @@ export class ShellComponent implements OnInit {
     private techSvc:    TechnologyService,
     private locSvc:     LocationService,
     private hrSvc:      HrService,
+    private userSvc:    UserService,
     private sb:         SupabaseService,
     private router:     Router,
   ) {}
@@ -84,6 +86,7 @@ export class ShellComponent implements OnInit {
         this.techSvc.load(),
         this.locSvc.load(),
         this.hrSvc.load(),
+        this.userSvc.load(),
       ]);
     } catch (error) {
       console.error('ShellComponent.ngOnInit: Failed to load core data', error);

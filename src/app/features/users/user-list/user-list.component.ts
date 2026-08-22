@@ -47,7 +47,10 @@ export class UserListComponent implements OnInit {
   loading = false;
 
   async ngOnInit(): Promise<void> {
-    this.loading = true;
+    // If data is already pre-loaded by ShellComponent, show it immediately without skeleton
+    if (this.userSvc.users().length === 0) {
+      this.loading = true;
+    }
     await this.userSvc.load();
     this.loading = false;
   }

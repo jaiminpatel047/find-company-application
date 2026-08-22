@@ -1,0 +1,14 @@
+# robots.txt for https://findcompany.netlify.app
+# Allow all crawlers to index the public landing page
+
+User-agent: *
+Allow: /
+Allow: /home
+
+# Keep the authenticated dashboard private (no SEO value, requires login)
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /logout
+
+# Sitemap location
+Sitemap: https://findcompany.netlify.app/sitemap.xml

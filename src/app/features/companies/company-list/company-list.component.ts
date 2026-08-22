@@ -111,6 +111,10 @@ export class CompanyListComponent {
 
   appCount(cid: string): number { return this.appSvc.apps().filter(a => a.cid === cid).length; }
 
+  hasHrEmail(company: Company): boolean {
+    return (company.hrs ?? []).some(h => !!h.email?.trim());
+  }
+
   hrNames(company: Company): string {
     const names = (company.hrs ?? []).map(hr => hr.name).filter(Boolean);
     return names.length ? names.join(', ') : '-';

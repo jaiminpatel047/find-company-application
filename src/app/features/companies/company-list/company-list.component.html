@@ -128,10 +128,14 @@
                 <mat-icon>check_circle</mat-icon>
                 <span>Applied {{ c.applied_at | timeAgo }}</span>
               </div>
-            } @else {
+            } @else if (hasHrEmail(c)) {
               <button mat-button color="primary" (click)="onApply(c)" class="apply-btn">
                 <mat-icon>send</mat-icon> Apply
               </button>
+            } @else {
+              <span class="no-hr-email-badge" matTooltip="No HR email available">
+                <mat-icon>mail_lock</mat-icon> No HR Email
+              </span>
             }
             @if (userRole === 'admin') {
               <button mat-icon-button matTooltip="Edit" (click)="openDialog(c)">
@@ -199,8 +203,12 @@
         <mat-cell *matCellDef="let c">
           @if (c.status === 'applied') {
             <span class="table-applied-badge">{{ c.applied_at | timeAgo }}</span>
-          } @else {
+          } @else if (hasHrEmail(c)) {
             <button mat-stroked-button color="primary" size="small" (click)="onApply(c)">Apply</button>
+          } @else {
+            <span class="no-hr-email-badge" matTooltip="No HR email available">
+              <mat-icon style="font-size:14px;height:14px;width:14px;">mail_lock</mat-icon> No HR Email
+            </span>
           }
         </mat-cell>
       </ng-container>

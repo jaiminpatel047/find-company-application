@@ -191,6 +191,26 @@
   font-weight: 600;
 }
 
+.no-hr-email-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fef9c3;
+  color: #92400e;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: default;
+  white-space: nowrap;
+}
+
+.no-hr-email-badge mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .section-bar {
