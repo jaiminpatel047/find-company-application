@@ -36,7 +36,7 @@ export class LandingComponent implements OnInit {
     });
     this.metaSvc.updateTag({ property: 'og:title',       content: 'Find IT Companies in Ahmedabad | Developer Job Directory' });
     this.metaSvc.updateTag({ property: 'og:description', content: 'Browse IT companies in Ahmedabad with HR contacts & tech stacks. Apply directly via email.' });
-    this.metaSvc.updateTag({ property: 'og:url',         content: 'https://findcompany.netlify.app/' });
+    this.metaSvc.updateTag({ property: 'og:url',         content: 'https://findcampny.netlify.app/' });
 
     Promise.all([
       this.companySvc.load(),
