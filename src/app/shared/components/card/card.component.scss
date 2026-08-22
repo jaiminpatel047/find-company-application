@@ -182,3 +182,18 @@ $accent: #0f172a;
     color: $text-primary;
   }
 }
+
+.no-hr-email-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fef9c3;
+  color: #92400e;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: default;
+  white-space: nowrap;
+  border: 1px solid #fde68a;
+}

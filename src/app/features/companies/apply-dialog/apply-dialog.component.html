@@ -60,17 +60,27 @@
       </mat-form-field>
       }
 
-      <!-- HR Email info -->
-      @if (hrEmail) {
-      <div class="hr-email-pill">
-        <mat-icon>send</mat-icon>
-        <span>Sending to: <strong>{{ hrEmail }}</strong></span>
-      </div>
-      } @else {
+      <!-- HR Email selection -->
+      @if (hrEmails.length === 0) {
       <div class="hr-email-pill warn">
         <mat-icon>warning</mat-icon>
         <span>No HR email on record. Add one in the company form.</span>
       </div>
+      } @else if (hrEmails.length === 1) {
+      <div class="hr-email-pill">
+        <mat-icon>send</mat-icon>
+        <span>Sending to: <strong>{{ hrEmails[0].name }}</strong> ({{ hrEmails[0].email }})</span>
+      </div>
+      } @else {
+      <mat-form-field appearance="outline" class="full-w">
+        <mat-label>Select HR to Email *</mat-label>
+        <mat-select [(ngModel)]="selectedHrEmail">
+          @for (hr of hrEmails; track hr.email) {
+          <mat-option [value]="hr.email">{{ hr.name }} — {{ hr.email }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matSuffix>person</mat-icon>
+      </mat-form-field>
       }
     </div>
 
@@ -87,7 +97,7 @@
       <div class="preview-card">
         <div class="preview-row">
           <span class="preview-label">To:</span>
-          <span class="preview-value">{{ hrEmail || '—' }}</span>
+          <span class="preview-value">{{ selectedHrEmail || '—' }}</span>
         </div>
         <div class="preview-row">
           <span class="preview-label">Subject:</span>

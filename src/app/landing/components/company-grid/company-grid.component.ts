@@ -153,6 +153,10 @@ export class CompanyGridComponent implements OnInit {
     return (c.tech_ids ?? []).map(tid => this.techSvc.getById(tid)?.name).filter(Boolean) as string[];
   }
 
+  hasHrEmail(c: Company): boolean {
+    return (c.hrs ?? []).some(h => !!h.email?.trim());
+  }
+
   favicon(website: string): string {
     const domain = website.replace(/https?:\/\//, '').replace(/\/.*/, '');
     return `https://www.google.com/s2/favicons?sz=48&domain=${domain}`;

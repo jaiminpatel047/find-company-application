@@ -12,6 +12,7 @@ import { colorFromName, initialsFromName } from '../../utils/color.util';
 export class CardGridComponent {
 
   @Input() companyDetail: any;
+  @Input() hasHrEmail: boolean = true;
 
   saved = false;
 

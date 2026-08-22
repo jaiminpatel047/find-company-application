@@ -63,9 +63,16 @@ export class ApplyDialogComponent implements OnInit {
     return this.fillPlaceholders(this.selectedTemplate.body);
   }
 
-  get hrEmail(): string {
-    return this.company.hrs?.find(h => h.email)?.email ?? '';
+  // ── HR email selection ──
+  selectedHrEmail = '';
+
+  get hrEmails(): { email: string; name: string }[] {
+    return (this.company.hrs ?? [])
+      .filter(h => !!h.email?.trim())
+      .map(h => ({ email: h.email.trim(), name: h.name || h.email.trim() }));
   }
+
+  get hrEmail(): string { return this.selectedHrEmail; }
 
   get isReady(): boolean {
     return !!(this.applicantName.trim() && this.applicantEmail.trim() && this.selectedTemplateId);
@@ -81,6 +88,11 @@ export class ApplyDialogComponent implements OnInit {
     const list = this.tplSvc.templates();
     if (list.length === 1 && list[0].id) {
       this.selectedTemplateId = list[0].id;
+    }
+
+    // Auto-select first HR email
+    if (this.hrEmails.length > 0) {
+      this.selectedHrEmail = this.hrEmails[0].email;
     }
 
     // Read cached profile from the singleton — instant, no DB call needed
@@ -126,7 +138,7 @@ export class ApplyDialogComponent implements OnInit {
     const params = new URLSearchParams({
       view: 'cm',
       fs: '1',
-      to: this.hrEmail,
+      to: this.selectedHrEmail,
       su: this.previewSubject,
       body: this.previewBody,
     });

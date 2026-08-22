@@ -25,9 +25,15 @@
   <!-- Footer -->
   <div class="card-footer">
     <div style="display: flex; gap: 8px;">
+      @if (hasHrEmail) {
       <button class="visit-btn" (click)="onApply($event)">
         Apply ↗
       </button>
+      } @else {
+      <span class="no-hr-email-badge" title="No HR email available">
+        No HR Email
+      </span>
+      }
     </div>
     <a class="details-link">
       Details <span>→</span>
