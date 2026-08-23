@@ -1,4 +1,4 @@
-# robots.txt for https://findcompany.netlify.app
+# robots.txt for https://findcampny.netlify.app
 # Allow all crawlers to index the public landing page
 
 User-agent: *
@@ -11,4 +11,5 @@ Disallow: /login
 Disallow: /logout
 
 # Sitemap location
-Sitemap: https://findcompany.netlify.app/sitemap.xml
+Sitemap: https://findcampny.netlify.app/sitemap.xml
+

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { colorFromName, initialsFromName } from '../../utils/color.util';
 
@@ -12,7 +12,6 @@ import { colorFromName, initialsFromName } from '../../utils/color.util';
 export class CardGridComponent {
 
   @Input() companyDetail: any;
-  @Input() hasHrEmail: boolean = true;
 
   saved = false;
 
@@ -21,13 +20,6 @@ export class CardGridComponent {
 
   toggleSave() {
     this.saved = !this.saved;
-  }
-
-  @Output() applyClick = new EventEmitter<Event>();
-
-  onApply(event: Event) {
-    event.stopPropagation();
-    this.applyClick.emit(event);
   }
 
   favicon(website: string): string {

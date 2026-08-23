@@ -79,9 +79,7 @@
   <div class="company-grid">
     @for (c of pageSlice(); track c.id) {
     <card-grid class="clickable-card" (click)="openDetail(c)"
-      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website), location: c.location, tags: techNamesList(c), website: c.website}"
-      [hasHrEmail]="hasHrEmail(c)"
-      (applyClick)="openApply(c, $event)">
+      [companyDetail]="{companyName: c.name, companyLogo: favicon(c.website), location: c.location, tags: techNamesList(c), website: c.website}">
     </card-grid>
     }
   </div>
