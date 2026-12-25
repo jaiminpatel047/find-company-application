@@ -1,0 +1,159 @@
+<div class="hero">
+  <section class="hero-main tile-in">
+    <h1
+      class="hero-title"
+      aria-label="Find your next .NET, Angular, React or JavaScript team in Ahmedabad"
+    >
+      <span class="hero-line">Find your next</span>
+      <span class="hero-words" aria-hidden="true">
+        <span class="hero-roll">
+          @for (word of heroWords; track $index) {
+            <span class="hero-word">{{ word }}</span>
+          }
+        </span>
+      </span>
+      <span class="hero-line">team in Ahmedabad</span>
+    </h1>
+
+    <label class="search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        placeholder="Company, technology or area"
+        aria-label="Search companies"
+        [(ngModel)]="searchText"
+      />
+    </label>
+  </section>
+
+  @if (cityTiles().length) {
+    <div class="cities" role="group" aria-label="City">
+      @for (city of cityTiles(); track city.name) {
+        <button
+          type="button"
+          class="city tile-in tile-hover"
+          [class.active]="activeCity() === city.name"
+          [attr.aria-pressed]="activeCity() === city.name"
+          (click)="toggleCity(city.name)"
+        >
+          <span class="city-name">{{ city.name | titlecase }}</span>
+          <span>{{
+            activeCity() === city.name ? 'Show all cities' : city.count + ' companies'
+          }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<div class="filters">
+  <div class="chips" role="group" aria-label="Technology">
+    @for (t of visibleTechs(); track t.id) {
+      <button
+        type="button"
+        class="chip press"
+        [class.active]="activeTech() === t.id"
+        [attr.aria-pressed]="activeTech() === t.id"
+        (click)="toggleTech(t.id)"
+      >
+        {{ t.name }}
+      </button>
+    }
+    @if (hasMoreTechs()) {
+      <button
+        type="button"
+        class="chip chip-more press"
+        [attr.aria-expanded]="showAllTechs()"
+        (click)="showAllTechs.set(!showAllTechs())"
+      >
+        {{ showAllTechs() ? 'Show fewer' : 'More technologies' }}
+      </button>
+    }
+  </div>
+
+  <div class="results-bar">
+    <h2 class="results-title" aria-live="polite">
+      @if (loading()) {
+        Loading companies…
+      } @else {
+        {{ filtered().length }} {{ filtered().length === 1 ? 'company' : 'companies' }}
+      }
+    </h2>
+    @if (hasActive()) {
+      <button type="button" class="text-button" (click)="reset()">Clear filters</button>
+    }
+    @if (locSvc.cities().length > cityTiles().length) {
+      <select class="city-select" aria-label="City" [(ngModel)]="activeCity">
+        <option value="">All cities</option>
+        @for (c of locSvc.cities(); track c) {
+          <option [value]="c">{{ c | titlecase }}</option>
+        }
+      </select>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="grid" aria-hidden="true">
+    @for (s of skeletons; track s) {
+      <div class="skeleton" [style.animation-delay.ms]="s * 90"></div>
+    }
+  </div>
+} @else if (loadFailed()) {
+  <div class="message" role="alert">
+    <p>Companies could not be loaded. Check your connection and try again.</p>
+    <button type="button" class="message-button press" (click)="load()">Try again</button>
+  </div>
+} @else if (!filtered().length) {
+  <div class="message">
+    <p>No companies match. Try another technology, city or search.</p>
+    <button type="button" class="message-button press" (click)="reset()">Clear filters</button>
+  </div>
+} @else {
+  <div class="grid">
+    @for (card of cards(); track card.company.id; let index = $index) {
+      <app-company-card
+        class="tile-in"
+        [style.animation-delay.ms]="index * 40"
+        [name]="card.company.name"
+        [location]="card.company.location"
+        [technology]="card.technology"
+        [color]="card.color"
+        (opened)="openDetail(card.company, card.color)"
+      />
+    }
+  </div>
+
+  @if (page.totalPages() > 1) {
+    <nav class="pager" aria-label="Pages">
+      <button
+        type="button"
+        class="page-button press"
+        [disabled]="page.pageIndex() === 0"
+        (click)="page.goTo(page.pageIndex() - 1)"
+      >
+        Previous
+      </button>
+      @for (p of pageNumbers(); track p) {
+        <button
+          type="button"
+          class="page-button press"
+          [class.active]="page.pageIndex() + 1 === p"
+          [attr.aria-current]="page.pageIndex() + 1 === p ? 'page' : null"
+          [attr.aria-label]="'Page ' + p"
+          (click)="page.goTo(p - 1)"
+        >
+          {{ p }}
+        </button>
+      }
+      <button
+        type="button"
+        class="page-button press"
+        [disabled]="page.pageIndex() === page.totalPages() - 1"
+        (click)="page.goTo(page.pageIndex() + 1)"
+      >
+        Next
+      </button>
+    </nav>
+  }
+}

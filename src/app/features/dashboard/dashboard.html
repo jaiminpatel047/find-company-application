@@ -1,0 +1,63 @@
+<div class="section-bar">
+  <h1 class="section-bar-title">Dashboard</h1>
+</div>
+
+<div class="dash-page">
+  <!-- ── Stats ── -->
+  <div class="stats-row">
+    @for (card of statCards(); track card.label) {
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <p class="stat-label">{{ card.label }}</p>
+          <p class="stat-val">{{ card.value }}</p>
+          <p class="stat-hint">{{ card.hint }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <!-- ── Tables row ── -->
+  <div class="tables-row">
+    <div class="table-block">
+      <p class="block-label">Recent applications</p>
+      <mat-table [dataSource]="recent()" class="dash-table">
+        <ng-container matColumnDef="company">
+          <mat-header-cell *matHeaderCellDef>Company</mat-header-cell>
+          <mat-cell class="text-medium" *matCellDef="let a">{{ companyName(a.cid) }}</mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="position">
+          <mat-header-cell *matHeaderCellDef>Position</mat-header-cell>
+          <mat-cell class="text-small-muted" *matCellDef="let a">{{ a.pos }}</mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+          <mat-cell *matCellDef="let a"><app-status-badge [status]="a.status" /></mat-cell>
+        </ng-container>
+        <mat-header-row *matHeaderRowDef="recentCols" />
+        <mat-row *matRowDef="let r; columns: recentCols" />
+      </mat-table>
+    </div>
+
+    <div class="table-block">
+      <p class="block-label">Awaiting response</p>
+      <mat-table [dataSource]="awaiting()" class="dash-table">
+        <ng-container matColumnDef="company">
+          <mat-header-cell *matHeaderCellDef>Company</mat-header-cell>
+          <mat-cell class="text-medium" *matCellDef="let a">{{ companyName(a.cid) }}</mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+          <mat-cell *matCellDef="let a"><app-status-badge [status]="a.status" /></mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="days">
+          <mat-header-cell *matHeaderCellDef>Days</mat-header-cell>
+          <mat-cell class="text-semibold" *matCellDef="let a" [style.color]="dayColor(a.date)">
+            {{ daysAgo(a.date) }}d
+          </mat-cell>
+        </ng-container>
+        <mat-header-row *matHeaderRowDef="awaitCols" />
+        <mat-row *matRowDef="let r; columns: awaitCols" />
+      </mat-table>
+    </div>
+  </div>
+</div>

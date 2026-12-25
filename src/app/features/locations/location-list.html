@@ -1,0 +1,103 @@
+<!-- Section bar -->
+<div class="section-bar">
+  <h1 class="section-bar-title">Locations</h1>
+  <div class="section-actions">
+    <button type="button" mat-flat-button (click)="openDialog()">
+      <mat-icon>add</mat-icon> Add location
+    </button>
+  </div>
+</div>
+
+<div class="page-content">
+  <!-- Search -->
+  <mat-form-field class="search-field-full" appearance="outline" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search city or area…" [(ngModel)]="search" />
+  </mat-form-field>
+
+  <!-- Empty state -->
+  @if (!filtered().length) {
+    <div class="empty">
+      <mat-icon>location_on</mat-icon>
+      <p>No locations yet</p>
+      <small>Click "Add location" to add Gujarat cities and areas</small>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (filtered().length) {
+    <mat-table class="data-table" [dataSource]="page.slice()">
+      <!-- City column -->
+      <ng-container matColumnDef="city">
+        <mat-header-cell *matHeaderCellDef>City</mat-header-cell>
+        <mat-cell *matCellDef="let l">
+          <span class="cell-avatar cell-avatar-navy">
+            <mat-icon class="icon-16 icon-white"> location_on </mat-icon>
+          </span>
+          <span class="text-medium">{{ l.city }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Area column -->
+      <ng-container matColumnDef="area">
+        <mat-header-cell *matHeaderCellDef>Area</mat-header-cell>
+        <mat-cell class="text-medium" *matCellDef="let l">
+          {{ l.area || '—' }}
+        </mat-cell>
+      </ng-container>
+
+      <!-- State column -->
+      <ng-container matColumnDef="state">
+        <mat-header-cell class="col-130" *matHeaderCellDef>State</mat-header-cell>
+        <mat-cell class="col-130 text-muted" *matCellDef="let l">
+          {{ l.state }}
+        </mat-cell>
+      </ng-container>
+
+      <!-- Country column -->
+      <ng-container matColumnDef="country">
+        <mat-header-cell class="col-130" *matHeaderCellDef>Country</mat-header-cell>
+        <mat-cell class="col-130 text-muted" *matCellDef="let l">
+          {{ l.country }}
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions column -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell class="col-100 col-end" *matHeaderCellDef> Actions </mat-header-cell>
+        <mat-cell class="col-100 col-end" *matCellDef="let l">
+          <button
+            type="button"
+            mat-icon-button
+            aria-label="Edit"
+            matTooltip="Edit"
+            (click)="openDialog(l)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            aria-label="Delete"
+            matTooltip="Delete"
+            (click)="deleteLocation(l)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
+      <mat-row *matRowDef="let row; columns: displayedColumns" />
+    </mat-table>
+
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="page.pageIndex()"
+      [pageSize]="page.pageSize()"
+      [pageSizeOptions]="[9, 18, 36]"
+      (page)="page.changePage($event)"
+      showFirstLastButtons
+    />
+  }
+</div>

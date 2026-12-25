@@ -1,0 +1,259 @@
+<!-- Filters bar -->
+<div class="section-bar">
+  <h1 class="section-bar-title">Companies</h1>
+  <div class="filters-group">
+    <mat-form-field class="field-170" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Technology</mat-label>
+      <mat-select [(ngModel)]="industryFilter">
+        <mat-option value="">All</mat-option>
+
+        @for (t of techSvc.techs(); track t.id) {
+          <mat-option [value]="t.id">
+            {{ t.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="field-150" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>City</mat-label>
+
+      <mat-select [(ngModel)]="cityFilter">
+        <mat-option value="">All cities</mat-option>
+
+        @for (city of locSvc.cities(); track city) {
+          <mat-option [value]="city">
+            {{ city }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (areas().length) {
+      <mat-form-field class="field-150" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Area</mat-label>
+
+        <mat-select [(ngModel)]="areaFilter">
+          <mat-option value="">All areas</mat-option>
+
+          @for (area of areas(); track area) {
+            <mat-option [value]="area">
+              {{ area }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  <div class="section-actions">
+    <button
+      type="button"
+      mat-icon-button
+      (click)="toggleView()"
+      matTooltip="Toggle view"
+      aria-label="Toggle view"
+    >
+      <mat-icon>{{ view() === 'grid' ? 'view_list' : 'grid_view' }}</mat-icon>
+    </button>
+
+    @if (isAdmin()) {
+      <button type="button" mat-flat-button (click)="openDialog()">
+        <mat-icon>add</mat-icon>
+        New company
+      </button>
+    }
+  </div>
+</div>
+
+<div class="page-container">
+  <!-- Search -->
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search companies…" [(ngModel)]="search" />
+  </mat-form-field>
+
+  <!-- Empty -->
+  @if (!filtered().length) {
+    <div class="empty">
+      <mat-icon>business</mat-icon>
+      <p>No companies found</p>
+      @if (isAdmin()) {
+        <small>Click "New company" to add one</small>
+      }
+    </div>
+  }
+
+  <!-- Grid view -->
+  @if (view() === 'grid' && filtered().length) {
+    <div class="cards-grid">
+      @for (c of rows(); track c.id) {
+        <mat-card class="company-card">
+          <div class="company-card-header" [style.background]="colorFromName(c.name)">
+            <span class="company-avatar">{{ c.name | initials }}</span>
+          </div>
+
+          <mat-card-content class="company-content">
+            <p class="company-name">{{ c.name }}</p>
+            <p class="company-location">
+              <mat-icon class="location-icon">location_on</mat-icon>{{ c.location || '—' }}
+            </p>
+            <div class="tech-chips-container">
+              @if (c.techNames.length) {
+                <mat-chip class="company-chip">{{ c.techNames[0] }}</mat-chip>
+                @if (c.techNames.length > 1) {
+                  <span class="more-tech-badge" [matTooltip]="c.techNames.join(', ')">
+                    +{{ c.techNames.length - 1 }}
+                  </span>
+                }
+              } @else {
+                <mat-chip class="company-chip">—</mat-chip>
+              }
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+            @if (c.status === 'applied') {
+              <div class="applied-badge">
+                <mat-icon>check_circle</mat-icon>
+                <span>Applied {{ c.applied_at | timeAgo }}</span>
+              </div>
+            } @else if (c.hasHrEmail) {
+              <button type="button" mat-button (click)="openApplyDialog(c)" class="apply-btn">
+                <mat-icon>send</mat-icon> Apply
+              </button>
+            } @else {
+              <span class="no-hr-email-badge" matTooltip="No HR email available">
+                <mat-icon>mail_lock</mat-icon> No HR Email
+              </span>
+            }
+            @if (isAdmin()) {
+              <button
+                type="button"
+                mat-icon-button
+                aria-label="Edit"
+                matTooltip="Edit"
+                (click)="openDialog(c)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                type="button"
+                mat-icon-button
+                aria-label="Delete"
+                matTooltip="Delete"
+                (click)="deleteCompany(c)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+
+  <!-- Table view -->
+  @if (view() === 'list' && filtered().length) {
+    <mat-table [dataSource]="rows()" class="company-table">
+      <!-- Company -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>Company</mat-header-cell>
+        <mat-cell *matCellDef="let c" class="table-company-cell">
+          <span class="table-avatar" [style.background]="colorFromName(c.name)">{{
+            c.name | initials
+          }}</span>
+          {{ c.name }}
+        </mat-cell>
+      </ng-container>
+
+      <!-- Technology -->
+      <ng-container matColumnDef="industry">
+        <mat-header-cell *matHeaderCellDef>Technologies</mat-header-cell>
+        <mat-cell *matCellDef="let c">
+          <div class="tech-chips-container">
+            @if (c.techNames.length) {
+              <mat-chip>{{ c.techNames[0] }}</mat-chip>
+              @if (c.techNames.length > 1) {
+                <span class="more-tech-badge" [matTooltip]="c.techNames.join(', ')">
+                  +{{ c.techNames.length - 1 }}
+                </span>
+              }
+            } @else {
+              <span>—</span>
+            }
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Location -->
+      <ng-container matColumnDef="location">
+        <mat-header-cell *matHeaderCellDef>Location</mat-header-cell>
+        <mat-cell *matCellDef="let c" class="table-location">{{ c.location || '—' }}</mat-cell>
+      </ng-container>
+
+      <!-- HR -->
+      <ng-container matColumnDef="hr">
+        <mat-header-cell *matHeaderCellDef>HR</mat-header-cell>
+        <mat-cell *matCellDef="let c">{{ c.hrNames }}</mat-cell>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-cell *matCellDef="let c">
+          @if (c.status === 'applied') {
+            <span class="table-applied-badge">{{ c.applied_at | timeAgo }}</span>
+          } @else if (c.hasHrEmail) {
+            <button type="button" mat-stroked-button (click)="openApplyDialog(c)">Apply</button>
+          } @else {
+            <span class="no-hr-email-badge" matTooltip="No HR email available">
+              <mat-icon class="icon-14">mail_lock</mat-icon> No HR Email
+            </span>
+          }
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef class="table-actions-header">Actions</mat-header-cell>
+
+        <mat-cell *matCellDef="let c" class="table-actions-cell">
+          @if (isAdmin()) {
+            <button
+              type="button"
+              mat-icon-button
+              aria-label="Edit"
+              matTooltip="Edit"
+              (click)="openDialog(c)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              aria-label="Delete"
+              matTooltip="Delete"
+              (click)="deleteCompany(c)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="displayedColumns()" />
+      <mat-row *matRowDef="let row; columns: displayedColumns()" />
+    </mat-table>
+  }
+
+  <!-- Pagination -->
+  <mat-paginator
+    [length]="filtered().length"
+    [pageIndex]="page.pageIndex()"
+    [pageSize]="page.pageSize()"
+    [pageSizeOptions]="[9, 18, 36]"
+    (page)="page.changePage($event)"
+    showFirstLastButtons
+  />
+</div>

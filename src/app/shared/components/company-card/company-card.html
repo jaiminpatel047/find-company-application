@@ -1,0 +1,15 @@
+<button type="button" class="card tile-hover" [style.background]="color()" (click)="opened.emit()">
+  <span class="card-top">
+    <span class="card-initials">{{ name() | initials }}</span>
+    <span class="card-arrow">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2 14L14 2M5 2h9v9" />
+      </svg>
+    </span>
+  </span>
+  <span class="card-text">
+    <span class="card-name">{{ name() }}</span>
+    <span class="card-location">{{ location() || 'India' }}</span>
+    <span>{{ technology() || 'IT Services' }}</span>
+  </span>
+</button>

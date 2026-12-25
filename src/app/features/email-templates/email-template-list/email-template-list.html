@@ -1,0 +1,87 @@
+<!-- Section bar -->
+<div class="section-bar">
+  <h1 class="section-bar-title">Email Templates</h1>
+  <div class="section-actions">
+    <button type="button" mat-flat-button (click)="openDialog()">
+      <mat-icon>add</mat-icon> New template
+    </button>
+  </div>
+</div>
+
+<div class="page-content">
+  <!-- Search -->
+  <mat-form-field class="search-field-full" appearance="outline" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search templates by name or subject…" [(ngModel)]="search" />
+  </mat-form-field>
+
+  <!-- Empty state -->
+  @if (!filtered().length) {
+    <div class="empty">
+      <mat-icon>description</mat-icon>
+      <p>No email templates yet</p>
+      <small>Click "New template" to create your first one</small>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (filtered().length) {
+    <mat-table class="data-table" [dataSource]="page.slice()">
+      <!-- Name column -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>Template Name</mat-header-cell>
+        <mat-cell *matCellDef="let t">
+          <span class="cell-avatar cell-avatar-outline">
+            <mat-icon class="icon-16 icon-text"> description </mat-icon>
+          </span>
+          <span>{{ t.name }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Subject column -->
+      <ng-container matColumnDef="subject">
+        <mat-header-cell *matHeaderCellDef>Subject</mat-header-cell>
+        <mat-cell class="text-muted" *matCellDef="let t">
+          {{ t.subject }}
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions column -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell class="col-100 col-end" *matHeaderCellDef> Actions </mat-header-cell>
+        <mat-cell class="col-100 col-end" *matCellDef="let t">
+          <button
+            type="button"
+            mat-icon-button
+            aria-label="Edit"
+            matTooltip="Edit"
+            (click)="openDialog(t)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            aria-label="Delete"
+            matTooltip="Delete"
+            (click)="deleteTemplate(t)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
+      <mat-row *matRowDef="let row; columns: displayedColumns" />
+    </mat-table>
+
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="page.pageIndex()"
+      [pageSize]="page.pageSize()"
+      [pageSizeOptions]="[9, 18, 36]"
+      (page)="page.changePage($event)"
+      showFirstLastButtons
+    />
+  }
+</div>

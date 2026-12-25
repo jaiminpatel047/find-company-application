@@ -1,0 +1,106 @@
+<div class="section-bar">
+  <h1 class="section-bar-title">Applications</h1>
+
+  <div class="section-actions board-actions">
+    <mat-form-field class="board-search" appearance="outline" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        aria-label="Search applications"
+        placeholder="Company or position"
+        [(ngModel)]="search"
+      />
+    </mat-form-field>
+
+    <mat-form-field class="field-160" appearance="outline" subscriptSizing="dynamic">
+      <mat-select aria-label="Sort" [(ngModel)]="sort">
+        <mat-option value="recent">Newest first</mat-option>
+        <mat-option value="oldest">Oldest first</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (isAdmin()) {
+      <button type="button" mat-flat-button (click)="openDialog()">
+        <mat-icon>add</mat-icon> Log application
+      </button>
+    }
+  </div>
+</div>
+
+<div class="board-scroll">
+  <div class="board">
+    @for (column of columns(); track column.status) {
+      <section
+        class="column"
+        [style.background]="column.color"
+        [attr.aria-label]="column.status + ' applications'"
+      >
+        <div class="column-header">
+          <h2 class="column-title">{{ column.status }}</h2>
+          <span class="column-count">{{ column.total }}</span>
+        </div>
+
+        @for (a of column.cards; track a.id) {
+          <article class="card">
+            <div>
+              <h3 class="card-company">{{ companyName(a.cid) }}</h3>
+              <p>{{ a.pos }}</p>
+            </div>
+            <p class="card-meta">
+              {{ a.date | date: 'MMM d, y' }} ·
+              <span class="text-semibold" [style.color]="dayColor(a.date)"
+                >{{ daysAgo(a.date) }}d</span
+              >
+              @if (a.hr) {
+                <br />HR: {{ a.hr }}
+              }
+            </p>
+            @if (isAdmin()) {
+              <div class="card-controls">
+                <select
+                  #status
+                  class="card-status"
+                  [attr.aria-label]="'Status for ' + companyName(a.cid)"
+                  [disabled]="savingId() === a.id"
+                  (change)="changeStatus(a, status)"
+                >
+                  @for (s of statuses; track s) {
+                    <option [value]="s" [selected]="s === a.status">{{ s }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  mat-icon-button
+                  aria-label="Edit"
+                  matTooltip="Edit"
+                  (click)="openDialog(a)"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  mat-icon-button
+                  aria-label="Delete"
+                  matTooltip="Delete"
+                  (click)="deleteApplication(a)"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            }
+          </article>
+        } @empty {
+          <p class="column-empty">
+            {{ search() ? 'No matches' : 'Nothing here yet' }}
+          </p>
+        }
+
+        @if (column.total > column.cards.length) {
+          <button type="button" class="column-more" (click)="showMore(column.status)">
+            Show more ({{ column.total - column.cards.length }})
+          </button>
+        }
+      </section>
+    }
+  </div>
+</div>

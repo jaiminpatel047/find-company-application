@@ -1,0 +1,104 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-height: calc(100dvh - 32px);
+  padding: clamp(22px, 4vw, 40px);
+  overflow-y: auto;
+  border-radius: 40px;
+  color: var(--ink);
+  font-size: 15px;
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+.detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.detail-name.mat-mdc-dialog-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 3.2vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+
+  &::before {
+    display: none;
+  }
+}
+
+.detail-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+.techs,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tech {
+  padding: 7px 14px;
+  border-radius: 18px;
+  background: #fff;
+  font-weight: 600;
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+.box {
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: #fff;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--green);
+    font-weight: 600;
+  }
+}
+
+.box-title {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 28px;
+  border: 2px solid var(--ink);
+  border-radius: 27px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-main {
+  background: var(--ink);
+  color: #fff;
+}

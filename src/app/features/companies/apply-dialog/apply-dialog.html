@@ -1,0 +1,131 @@
+<div class="apply-dialog-wrapper">
+  <!-- ── Header ── -->
+  <div class="apply-header">
+    <div class="apply-header-left">
+      <div class="company-icon">
+        <mat-icon>business</mat-icon>
+      </div>
+      <div>
+        <h2 class="apply-title">Apply to {{ company.name }}</h2>
+        <p class="apply-subtitle">Fill your details and send a personalised email</p>
+      </div>
+    </div>
+    <button type="button" mat-icon-button class="close-btn" aria-label="Close" (click)="cancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="apply-body">
+    <!-- ── Left column: Form ── -->
+    <div class="apply-form-col">
+      <p class="col-heading"><mat-icon>person</mat-icon> Your Details</p>
+
+      <mat-form-field appearance="outline" class="full-w">
+        <mat-label>Your Name *</mat-label>
+        <input matInput [(ngModel)]="applicantName" placeholder="e.g. Your Name" />
+        <mat-icon matSuffix>badge</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-w">
+        <mat-label>Your Email *</mat-label>
+        <input matInput type="email" [(ngModel)]="applicantEmail" placeholder="you@example.com" />
+        <mat-icon matSuffix>alternate_email</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-w">
+        <mat-label>Your Phone</mat-label>
+        <input matInput [(ngModel)]="applicantPhone" placeholder="+91" />
+        <mat-icon matSuffix>phone</mat-icon>
+      </mat-form-field>
+
+      <p class="col-heading"><mat-icon>email</mat-icon> Email Template</p>
+
+      @if (templates().length === 0) {
+        <div class="no-template-hint">
+          <mat-icon>info</mat-icon>
+          <span
+            >No email templates yet. An admin can add one under
+            <strong>Email Templates</strong>.</span
+          >
+        </div>
+      } @else {
+        <mat-form-field appearance="outline" class="full-w">
+          <mat-label>Select Template *</mat-label>
+          <mat-select [(ngModel)]="selectedTemplateId">
+            @for (t of templates(); track t.id) {
+              <mat-option [value]="t.id">{{ t.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>description</mat-icon>
+        </mat-form-field>
+      }
+
+      <!-- HR Email selection -->
+      @if (hrEmails.length === 0) {
+        <div class="hr-email-pill warn">
+          <mat-icon>warning</mat-icon>
+          <span>No HR email on record. Add one in the company form.</span>
+        </div>
+      } @else if (hrEmails.length === 1) {
+        <div class="hr-email-pill">
+          <mat-icon>send</mat-icon>
+          <span
+            >Sending to: <strong>{{ hrEmails[0].name }}</strong> ({{ hrEmails[0].email }})</span
+          >
+        </div>
+      } @else {
+        <mat-form-field appearance="outline" class="full-w">
+          <mat-label>Select HR to Email *</mat-label>
+          <mat-select [(ngModel)]="selectedHrEmail">
+            @for (hr of hrEmails; track hr.email) {
+              <mat-option [value]="hr.email">{{ hr.name }} — {{ hr.email }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix>person</mat-icon>
+        </mat-form-field>
+      }
+    </div>
+
+    <!-- ── Right column: Preview ── -->
+    <div class="apply-preview-col">
+      <p class="col-heading"><mat-icon>preview</mat-icon> Email Preview</p>
+
+      @if (!selectedTemplate()) {
+        <div class="preview-empty">
+          <mat-icon>mail_outline</mat-icon>
+          <p>Select a template to see the preview</p>
+        </div>
+      } @else {
+        <div class="preview-card">
+          <div class="preview-row">
+            <span class="preview-label">To:</span>
+            <span class="preview-value">{{ selectedHrEmail() || '—' }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Subject:</span>
+            <span class="preview-value subject-text">{{ previewSubject() }}</span>
+          </div>
+          <mat-divider />
+          <div class="preview-body-box">
+            <pre class="preview-body-text">{{ previewBody() }}</pre>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ── Footer ── -->
+  <div class="apply-footer">
+    <button type="button" mat-button (click)="cancel()">Cancel</button>
+    <button
+      type="button"
+      mat-flat-button
+      [disabled]="!isReady()"
+      (click)="sendMail()"
+      class="send-btn"
+    >
+      <mat-icon>send</mat-icon>
+      Open Gmail
+    </button>
+  </div>
+</div>
