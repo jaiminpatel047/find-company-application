@@ -1,0 +1,91 @@
+.dialog-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 520px;
+  max-width: 600px;
+}
+
+/* ── Header ── */
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 24px 20px;
+  position: relative;
+}
+
+.dialog-header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  mat-icon {
+    color: #fff;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dialog-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+/* ── Body ── */
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.field-row {
+  display: flex;
+  gap: 16px;
+
+  .flex-1 {
+    flex: 1;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* ── Footer ── */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 20px;
+}
+
+@media (max-width: 599px) {
+  .dialog-wrap {
+    min-width: unset;
+  }
+
+  .field-row {
+    flex-direction: column;
+  }
+}

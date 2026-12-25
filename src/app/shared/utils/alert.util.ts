@@ -3,6 +3,7 @@ import Swal from 'sweetalert2';
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === 'string') return error;
+  if (error && typeof error === 'object' && 'message' in error) return String(error.message);
   return 'Please try again.';
 }
 
@@ -34,19 +35,6 @@ export async function confirmDelete(title: string, text: string): Promise<boolea
     confirmButtonText: 'Delete',
     cancelButtonText: 'Cancel',
     confirmButtonColor: '#d33',
-  });
-
-  return result.isConfirmed;
-}
-export async function confirmApply(companyName: string): Promise<boolean> {
-  const result = await Swal.fire({
-    icon: 'question',
-    title: 'Apply for company?',
-    text: `Do you want to mark "${companyName}" as applied?`,
-    showCancelButton: true,
-    confirmButtonText: 'Yes, Apply',
-    cancelButtonText: 'Cancel',
-    confirmButtonColor: '#2563EB',
   });
 
   return result.isConfirmed;

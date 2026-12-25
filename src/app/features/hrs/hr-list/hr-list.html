@@ -1,0 +1,186 @@
+<div class="section-bar">
+  <h1 class="section-bar-title">HR</h1>
+  <div class="filters-group">
+    <mat-form-field class="field-170" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Technology</mat-label>
+      <mat-select [(ngModel)]="industryFilter">
+        <mat-option value="">All</mat-option>
+
+        @for (t of techSvc.techs(); track t.id) {
+          <mat-option [value]="t.id">
+            {{ t.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="field-150" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>City</mat-label>
+
+      <mat-select [(ngModel)]="cityFilter">
+        <mat-option value="">All cities</mat-option>
+
+        @for (city of locSvc.cities(); track city) {
+          <mat-option [value]="city">
+            {{ city }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (areas().length) {
+      <mat-form-field class="field-150" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Area</mat-label>
+
+        <mat-select [(ngModel)]="areaFilter">
+          <mat-option value="">All areas</mat-option>
+
+          @for (area of areas(); track area) {
+            <mat-option [value]="area">
+              {{ area }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  <div class="section-actions">
+    <button
+      type="button"
+      mat-icon-button
+      (click)="toggleView()"
+      matTooltip="Toggle view"
+      aria-label="Toggle view"
+    >
+      <mat-icon>
+        {{ view() === 'grid' ? 'view_list' : 'grid_view' }}
+      </mat-icon>
+    </button>
+  </div>
+</div>
+
+<div class="page-container">
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search HR, company, email, phone..." [(ngModel)]="search" />
+  </mat-form-field>
+
+  @if (!filtered().length) {
+    <div class="empty">
+      <mat-icon>badge</mat-icon>
+      <p>No HR contacts found</p>
+      <small>Add HR contacts inside a company profile</small>
+    </div>
+  }
+
+  @if (view() === 'grid' && filtered().length) {
+    <div class="cards-grid">
+      @for (hr of page.slice(); track hr.id) {
+        <mat-card class="hr-card">
+          <div class="hr-card-header" [style.background]="colorFromName(hr.name)">
+            <span class="hr-avatar">
+              {{ hr.name | initials }}
+            </span>
+          </div>
+
+          <mat-card-content class="hr-content">
+            <p class="hr-name">{{ hr.name }}</p>
+            <p class="hr-company">
+              <mat-icon class="detail-icon">business</mat-icon>
+              {{ hr.company?.name || '-' }}
+            </p>
+            <mat-chip class="hr-chip">{{ hr.company?.industry || '-' }}</mat-chip>
+
+            <div class="hr-detail">
+              <mat-icon>mail</mat-icon>
+              <span>{{ hr.email || '-' }}</span>
+            </div>
+            <div class="hr-detail">
+              <mat-icon>call</mat-icon>
+              <span>{{ hr.phone || '-' }}</span>
+            </div>
+            @if (hr.linkedin_url) {
+              <div class="hr-detail">
+                <mat-icon class="linkedin-icon">link</mat-icon>
+                <a
+                  class="linkedin-link"
+                  [href]="hr.linkedin_url | externalUrl"
+                  target="_blank"
+                  rel="noopener"
+                  >LinkedIn</a
+                >
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+
+  @if (view() === 'list' && filtered().length) {
+    <mat-table [dataSource]="page.slice()" class="hr-table">
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>HR Name</mat-header-cell>
+        <mat-cell *matCellDef="let hr" class="table-hr-cell">
+          <span class="table-avatar" [style.background]="colorFromName(hr.name)">
+            {{ hr.name | initials }}
+          </span>
+          {{ hr.name }}
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="company">
+        <mat-header-cell *matHeaderCellDef>Company</mat-header-cell>
+        <mat-cell *matCellDef="let hr">{{ hr.company?.name || '-' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="technology">
+        <mat-header-cell *matHeaderCellDef>Technology</mat-header-cell>
+        <mat-cell *matCellDef="let hr">
+          <mat-chip>{{ hr.company?.industry || '-' }}</mat-chip>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <mat-header-cell *matHeaderCellDef>HR Email</mat-header-cell>
+        <mat-cell *matCellDef="let hr">{{ hr.email || '-' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="phone">
+        <mat-header-cell *matHeaderCellDef>HR Number</mat-header-cell>
+        <mat-cell *matCellDef="let hr">{{ hr.phone || '-' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef />
+        <mat-cell *matCellDef="let hr">
+          @if (hr.linkedin_url) {
+            <a
+              mat-icon-button
+              aria-label="LinkedIn Profile"
+              [href]="hr.linkedin_url | externalUrl"
+              target="_blank"
+              rel="noopener"
+              matTooltip="LinkedIn Profile"
+            >
+              <mat-icon class="linkedin-icon">link</mat-icon>
+            </a>
+          }
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
+      <mat-row *matRowDef="let row; columns: displayedColumns" />
+    </mat-table>
+  }
+
+  <mat-paginator
+    [length]="filtered().length"
+    [pageIndex]="page.pageIndex()"
+    [pageSize]="page.pageSize()"
+    [pageSizeOptions]="[9, 18, 36]"
+    (page)="page.changePage($event)"
+    showFirstLastButtons
+  />
+</div>

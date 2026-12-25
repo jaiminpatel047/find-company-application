@@ -1,0 +1,111 @@
+.board-actions {
+  flex-wrap: wrap;
+}
+
+.board-search {
+  width: 230px;
+}
+
+.board-scroll {
+  padding: 16px 24px 24px;
+  overflow-x: auto;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
+  gap: 10px;
+  min-height: calc(100dvh - 150px);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 10px 10px;
+  border-radius: 28px;
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 4px;
+}
+
+.column-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.column-count {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  border-radius: 22px;
+  background: #fff;
+  animation: pop-in 0.42s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+.card-company {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.card-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  .mat-mdc-icon-button {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+  }
+}
+
+.card-status {
+  flex: 1 1 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.column-empty {
+  padding: 18px 8px;
+  font-weight: 500;
+}
+
+.column-more {
+  min-height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}

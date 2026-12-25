@@ -1,0 +1,102 @@
+<!-- Section bar -->
+<div class="section-bar">
+  <h1 class="section-bar-title">Technologies</h1>
+  <div class="filters-row">
+    <!-- Category filter -->
+    <mat-form-field class="field-180" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Category</mat-label>
+      <mat-select [(ngModel)]="categoryFilter">
+        <mat-option value="">All categories</mat-option>
+        @for (cat of categories; track cat) {
+          <mat-option [value]="cat">{{ cat }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="section-actions">
+    <button type="button" mat-flat-button (click)="openDialog()">
+      <mat-icon>add</mat-icon> Add technology
+    </button>
+  </div>
+</div>
+
+<div class="page-content">
+  <!-- Search -->
+  <mat-form-field class="search-field-full" appearance="outline" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Search technologies…" [(ngModel)]="search" />
+  </mat-form-field>
+
+  <!-- Empty state -->
+  @if (!filtered().length) {
+    <div class="empty">
+      <mat-icon>code</mat-icon>
+      <p>No technologies yet</p>
+      <small>Click "Add technology" to track your skills</small>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (filtered().length) {
+    <mat-table class="data-table" [dataSource]="page.slice()">
+      <!-- Name column -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>Technology</mat-header-cell>
+        <mat-cell *matCellDef="let t">
+          <span class="cell-avatar" [style.background]="colorFromName(t.name)">
+            <mat-icon class="icon-16 icon-text"> label </mat-icon>
+          </span>
+          <span class="text-medium">{{ t.name }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Category column -->
+      <ng-container matColumnDef="category">
+        <mat-header-cell class="col-130" *matHeaderCellDef>Category</mat-header-cell>
+        <mat-cell class="col-130" *matCellDef="let t">
+          <span class="badge b-gray">{{ t.category || '—' }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions column -->
+
+      <!-- Actions column -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell class="col-100 col-end" *matHeaderCellDef> Actions </mat-header-cell>
+        <mat-cell class="col-100 col-end" *matCellDef="let t">
+          <button
+            type="button"
+            mat-icon-button
+            aria-label="Edit"
+            matTooltip="Edit"
+            (click)="openDialog(t)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            aria-label="Delete"
+            matTooltip="Delete"
+            (click)="deleteTechnology(t)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
+      <mat-row *matRowDef="let row; columns: displayedColumns" />
+    </mat-table>
+
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="page.pageIndex()"
+      [pageSize]="page.pageSize()"
+      [pageSizeOptions]="[9, 18, 36]"
+      (page)="page.changePage($event)"
+      showFirstLastButtons
+    />
+  }
+</div>

@@ -1,18 +1,15 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { parseDate } from '../utils/date.util';
 
-@Pipe({
-  name: 'timeAgo',
-  standalone: true,
-  pure: true
-})
+@Pipe({ name: 'timeAgo' })
 export class TimeAgoPipe implements PipeTransform {
   transform(value: string | undefined): string {
     if (!value) return '';
 
-    const date = new Date(value);
+    const date = parseDate(value);
     const now = new Date();
     const diffInMs = now.getTime() - date.getTime();
-    
+
     if (diffInMs < 0) return 'Just now';
 
     const diffInSeconds = Math.floor(diffInMs / 1000);

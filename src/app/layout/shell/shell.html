@@ -1,0 +1,46 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="sidebar-top">
+      <app-logo />
+      <button
+        type="button"
+        class="menu-button"
+        aria-controls="main-menu"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <mat-icon>{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+
+    <div id="main-menu" class="menu">
+      <nav class="nav" aria-label="Main">
+        @for (item of navItems(); track item.path) {
+          <a
+            class="nav-item press"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="menuOpen.set(false)"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="user-email" [title]="userEmail()">{{ userEmail() }}</span>
+        <button type="button" class="nav-item press" (click)="logout()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          Log out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

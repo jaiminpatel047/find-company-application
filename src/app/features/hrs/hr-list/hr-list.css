@@ -1,0 +1,146 @@
+.page-container {
+  padding: 24px;
+}
+
+/* Filters group specifically for this page */
+.filters-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  text-align: center;
+  border-radius: 28px;
+  background: var(--g-gray-50);
+}
+
+.empty mat-icon {
+  font-size: 56px;
+  width: 56px;
+  height: 56px;
+  opacity: 0.6;
+  margin-bottom: 12px;
+}
+
+.empty p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.empty small {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.hr-card {
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+.hr-card-header {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hr-avatar {
+  background: #fff;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hr-content {
+  padding-top: 12px;
+}
+
+.hr-name {
+  font-weight: 600;
+  margin: 0;
+}
+
+.hr-company,
+.hr-detail {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-icon,
+.hr-detail mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.hr-chip {
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.hr-table {
+  border-radius: 28px;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.table-hr-cell {
+  display: flex;
+  align-items: center;
+}
+
+.table-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .section-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters-group {
+    width: 100%;
+  }
+
+  .section-actions {
+    justify-content: flex-end;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

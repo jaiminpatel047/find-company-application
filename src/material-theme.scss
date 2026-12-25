@@ -10,11 +10,45 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$green-palette,
+        tertiary: mat.$violet-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: Onest,
+        brand-family: Unbounded,
+      ),
       density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: #0f6b4a,
+      on-primary: #ffffff,
+      primary-container: #b9f0cf,
+      on-primary-container: #0c2b23,
+      secondary-container: #b9f0cf,
+      on-secondary-container: #0c2b23,
+      surface: #ffffff,
+      surface-container: #ffffff,
+      surface-container-low: #f2f7f4,
+      surface-container-high: #ffffff,
+      surface-variant: #e6efea,
+      on-surface: #0c2b23,
+      on-surface-variant: #47615a,
+      outline: #6f8a81,
+      outline-variant: #dbe6e0,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 20px,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: 28px,
+      elevated-container-color: #f2f7f4,
+      elevated-container-elevation: none,
     )
   );
 }

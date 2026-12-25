@@ -1,15 +1,15 @@
-import { Injectable, signal, inject } from '@angular/core';
-import { SupabaseService }    from './supabase.service';
-import { CompanyService }     from './company.service';
-import { Hr }                 from '../models/hr.model';
-import { HrContact }          from '../models/company.model';
-import { todayIso }           from '../../shared/utils/color.util';
+import { Injectable, inject, signal } from '@angular/core';
+import { SupabaseService } from './supabase.service';
+import { CompanyService } from './company.service';
+import { Hr } from '../models/hr.model';
+import { HrContact } from '../models/company.model';
+import { todayIso } from '../../shared/utils/date.util';
 
 @Injectable({ providedIn: 'root' })
 export class HrService {
   private readonly sb = inject(SupabaseService);
   private readonly companySvc = inject(CompanyService);
-  
+
   private readonly _hrs = signal<Hr[]>([]);
   readonly hrs = this._hrs.asReadonly();
 
@@ -25,85 +25,82 @@ export class HrService {
       return;
     }
 
-    this._hrs.set(data ?? []);
+    this._hrs.set((data ?? []) as Hr[]);
   }
 
+  /** Saves the new and changed contacts first and removes old ones last, so a failure loses nothing. */
   async replaceForCompany(companyId: string, contacts: HrContact[]): Promise<void> {
-    const rows = contacts
-      .filter(h => h.name)
-      .map(h => ({
-        id: h.id || crypto.randomUUID(),
-        created_at: todayIso(),
+    const { data, error: readError } = await this.sb.client
+      .from('hrs')
+      .select('id, created_at')
+      .eq('company_id', companyId);
+    if (readError) this.fail('read', readError.message);
+
+    const existing = new Map(
+      (data ?? []).map((row) => [row.id as string, row.created_at as string]),
+    );
+    const rows = contacts.map((contact) => {
+      const id = contact.id || crypto.randomUUID();
+      return {
+        id,
+        created_at: existing.get(id) ?? todayIso(),
         company_id: companyId,
-        name: h.name,
-        email: h.email,
-        phone: h.phone,
-        role: h.role,
-        linkedin_url: h.linkedin_url,
-      }));
+        name: contact.name,
+        email: contact.email,
+        phone: contact.phone,
+        role: contact.role,
+        linkedin_url: contact.linkedin_url ?? '',
+      };
+    });
 
-    // Optimistic: Attach company info for immediate UI update
-    const company = this.companySvc.getById(companyId);
-    const rowsWithCompany = rows.map(r => ({
-      ...r,
-      company: company ? {
-        id: company.id,
-        name: company.name,
-        industry: company.industry,
-        location: company.location
-      } : undefined
-    }));
-
-    const remaining = this._hrs().filter(h => h.company_id !== companyId);
-    this._hrs.set([...rowsWithCompany, ...remaining] as any);
-
-    const { error: deleteError } = await this.sb.client.from('hrs').delete().eq('company_id', companyId);
-    if (deleteError) {
-      console.error('HrService.replaceForCompany (delete):', deleteError);
-      this.loadFromCompanies();
-      throw new Error(deleteError.message);
+    if (rows.length) {
+      const { error } = await this.sb.client.from('hrs').upsert(rows);
+      if (error) this.fail('save', error.message);
     }
 
-    if (!rows.length) return;
-
-    const { error } = await this.sb.client.from('hrs').insert(rows);
-    if (error) {
-      console.error('HrService.replaceForCompany (insert):', error);
-      await this.load();
-      throw new Error(error.message);
+    const keptIds = new Set(rows.map((row) => row.id));
+    const removedIds = [...existing.keys()].filter((id) => !keptIds.has(id));
+    if (removedIds.length) {
+      const { error } = await this.sb.client.from('hrs').delete().in('id', removedIds);
+      if (error) this.fail('delete', error.message);
     }
+
+    await this.load();
   }
 
   async deleteByCompany(companyId: string): Promise<void> {
-    this._hrs.set(this._hrs().filter(h => h.company_id !== companyId));
     const { error } = await this.sb.client.from('hrs').delete().eq('company_id', companyId);
-    if (error) {
-      console.error('HrService.deleteByCompany:', error);
-      this.loadFromCompanies();
-      throw new Error(error.message);
-    }
+    if (error) this.fail('deleteByCompany', error.message);
+    this._hrs.update((list) => list.filter((h) => h.company_id !== companyId));
+  }
+
+  clear(): void {
+    this._hrs.set([]);
+  }
+
+  private fail(step: string, message: string): never {
+    console.error(`HrService (${step}):`, message);
+    throw new Error(`HR contacts were not updated: ${message}`);
   }
 
   private loadFromCompanies(): void {
-    const hrs = this.companySvc.companies().flatMap(company =>
-      (company.hrs ?? []).filter(hr => hr.name).map((hr, index) => ({
-        id: hr.id ?? `${company.id}-${index}`,
-        created_at: company.created_at,
-        company_id: company.id,
-        name: hr.name,
-        email: hr.email,
-        phone: hr.phone,
-        role: hr.role,
-        linkedin_url: hr.linkedin_url,
-        company: {
-          id: company.id,
-          name: company.name,
-          industry: company.industry,
-          location: company.location,
-        },
-      }))
+    this._hrs.set(
+      this.companySvc.companies().flatMap((company) =>
+        company.hrs
+          .filter((hr) => hr.name)
+          .map((hr, index) => ({
+            ...hr,
+            id: hr.id ?? `${company.id}-${index}`,
+            created_at: company.created_at,
+            company_id: company.id,
+            company: {
+              id: company.id,
+              name: company.name,
+              industry: company.industry,
+              location: company.location,
+            },
+          })),
+      ),
     );
-
-    this._hrs.set(hrs as any);
   }
 }

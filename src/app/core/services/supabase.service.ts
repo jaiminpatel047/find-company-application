@@ -1,139 +1,79 @@
-import { Injectable, signal } from '@angular/core';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { Injectable, computed, signal } from '@angular/core';
+import { AuthResponse, SupabaseClient, createClient } from '@supabase/supabase-js';
 import { environment } from '../../../environments/environment';
+import { UserProfile } from '../models/user-profile.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+const DEFAULT_ROLE = 'user';
+
+@Injectable({ providedIn: 'root' })
 export class SupabaseService {
+  readonly client: SupabaseClient = createClient(environment.supabaseUrl, environment.supabaseKey);
 
-  private supabase: SupabaseClient;
+  readonly userRole = signal(DEFAULT_ROLE);
+  readonly isAdmin = computed(() => this.userRole() === 'admin');
+  readonly userEmail = signal('');
+  readonly userProfile = signal<UserProfile | null>(null);
 
-  // Cached role — set once by ShellComponent on login, read synchronously by all components
-  readonly userRole = signal<string>('user');
+  private loadedUserId: string | null = null;
 
-  // Cached user profile — set once on login, read synchronously everywhere
-  readonly userProfile = signal<{ first_name: string; last_name: string; email: string; phone?: string } | null>(null);
-
-  constructor() {
-    this.supabase = createClient(
-      environment.supabaseUrl,
-      environment.supabaseKey
-    );
+  /** Role of the signed-in user, read from the database once per user. */
+  async ensureUserRole(): Promise<string> {
+    const { data } = await this.client.auth.getSession();
+    const userId = data.session?.user.id;
+    if (userId && userId === this.loadedUserId) return this.userRole();
+    return this.loadUserRole();
   }
 
-  /** Load and cache the current user's role. Call once from ShellComponent. */
   async loadUserRole(): Promise<string> {
-    const { data } = await this.supabase.auth.getUser();
-    if (data.user?.id) {
-      const { data: profile } = await this.supabase.from('users').select('*').eq('id', data.user.id).single();
-      const role = profile?.role ?? 'user';
-      this.userRole.set(role);
-      // Also cache the profile while we have it
-      if (profile) {
-        this.userProfile.set({
-          first_name: profile.first_name ?? '',
-          last_name:  profile.last_name  ?? '',
-          email:      profile.email      ?? data.user.email ?? '',
-          phone:      profile.phone      ?? '',
-        });
-      } else {
-        this.userProfile.set({ first_name: '', last_name: '', email: data.user.email ?? '', phone: '' });
-      }
-      return role;
+    const { data } = await this.client.auth.getUser();
+    const user = data.user;
+    if (!user) {
+      this.resetUser();
+      return DEFAULT_ROLE;
     }
-    this.userRole.set('user');
-    return 'user';
+
+    const { data: profile, error } = await this.client
+      .from('users')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle<UserProfile>();
+    if (error) console.error('SupabaseService.loadUserRole:', error);
+
+    this.userEmail.set(user.email ?? '');
+    this.userRole.set(profile?.role ?? DEFAULT_ROLE);
+    this.userProfile.set({
+      ...profile,
+      id: user.id,
+      first_name: profile?.first_name ?? '',
+      last_name: profile?.last_name ?? '',
+      email: profile?.email ?? user.email ?? '',
+      role: this.userRole(),
+    });
+    this.loadedUserId = error ? null : user.id;
+    return this.userRole();
   }
 
-  get client(): SupabaseClient {
-    return this.supabase;
+  async signOut(): Promise<void> {
+    const { error } = await this.client.auth.signOut();
+    if (error) {
+      console.error('SupabaseService.signOut:', error);
+      await this.client.auth.signOut({ scope: 'local' });
+    }
+    this.resetUser();
   }
 
-  // ================= AUTH =================
-
-  async login(email: string, password: string) {
-    return await this.supabase.auth.signInWithPassword({email,password});
+  /** Uses a second client so that signing the new user up does not replace the admin's session. */
+  async createAuthUser(email: string, password: string): Promise<AuthResponse> {
+    const client = createClient(environment.supabaseUrl, environment.supabaseKey, {
+      auth: { autoRefreshToken: false, persistSession: false, storageKey: 'create-user' },
+    });
+    return client.auth.signUp({ email, password });
   }
 
-  async register(email: string, password: string) {
-    return await this.supabase.auth.signUp({email, password});
-  }
-
-  async logout() {
-    return await this.supabase.auth.signOut();
-  }
-
-  async getUser() {
-    return await this.supabase.auth.getUser();
-  }
-
-  // Admin user creation using a secondary client so it doesn't overwrite the admin's session
-  async adminCreateAuthUser(email: string, password: string): Promise<{ data: any, error: any }> {
-    const adminAuthClient = createClient(
-      environment.supabaseUrl,
-      environment.supabaseKey,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    );
-    return await adminAuthClient.auth.signUp({ email, password });
-  }
-
-  // ================= COMPANIES =================
-
-  async getCompanies() {
-    return await this.supabase.from('companies').select('*').order('created_at', { ascending: false });
-  }
-
-  async addCompany(company: any) {
-    return await this.supabase.from('companies').insert([company]);
-  }
-
-  async updateCompany(id: string, company: any) {
-    return await this.supabase.from('companies').update(company).eq('id', id);
-  }
-
-  async deleteCompany(id: string) {
-    return await this.supabase.from('companies').delete().eq('id', id);
-  }
-
-  // ================= LOCATIONS =================
-
-  async getLocations() {
-    return await this.supabase.from('locations').select('*').order('name');
-  }
-
-  async addLocation(location: any) {
-    return await this.supabase.from('locations').insert([location]);
-  }
-
-  async updateLocation(id: string, location: any) {
-    return await this.supabase.from('locations').update(location).eq('id', id);
-  }
-
-  async deleteLocation(id: string) {
-    return await this.supabase.from('locations').delete().eq('id', id);
-  }
-
-  // ================= TECHNOLOGIES =================
-
-  async getTechnologies() {
-    return await this.supabase.from('technologies').select('*').order('name');
-  }
-
-  async addTechnology(technology: any) {
-    return await this.supabase.from('technologies').insert([technology]);
-  }
-
-  async updateTechnology(id: string, technology: any) {
-    return await this.supabase.from('technologies').update(technology).eq('id', id);
-  }
-
-  async deleteTechnology(id: string) {
-    return await this.supabase.from('technologies').delete().eq('id', id);
+  private resetUser(): void {
+    this.loadedUserId = null;
+    this.userRole.set(DEFAULT_ROLE);
+    this.userEmail.set('');
+    this.userProfile.set(null);
   }
 }

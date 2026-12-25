@@ -1,0 +1,62 @@
+<div class="detail" [style.background]="color">
+  <div class="detail-header">
+    <h2 class="detail-name" mat-dialog-title>{{ company.name }}</h2>
+    <button type="button" mat-dialog-close class="detail-close press" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  @if (techNames.length) {
+    <div class="techs">
+      @for (name of techNames; track $index) {
+        <span class="tech">{{ name }}</span>
+      }
+    </div>
+  }
+
+  <div class="boxes">
+    <section class="box">
+      <h3 class="box-title">Office</h3>
+      <p>{{ company.address || company.location || 'Address not added yet' }}</p>
+    </section>
+
+    @for (hr of company.hrs; track $index) {
+      <section class="box">
+        <h3 class="box-title">{{ hr.name }}</h3>
+        <p>{{ hr.role || 'HR contact' }}</p>
+        @if (hr.email) {
+          <p>{{ hr.email }}</p>
+        }
+        @if (hr.phone) {
+          <p>{{ hr.phone }}</p>
+        }
+        @if (hr.linkedin_url) {
+          <a [href]="hr.linkedin_url | externalUrl" target="_blank" rel="noopener">LinkedIn</a>
+        }
+      </section>
+    }
+  </div>
+
+  @if (company.website || company.linkedin_url) {
+    <div class="links">
+      @if (company.website) {
+        <a
+          class="link link-main press"
+          [href]="company.website | externalUrl"
+          target="_blank"
+          rel="noopener"
+          >Visit website</a
+        >
+      }
+      @if (company.linkedin_url) {
+        <a
+          class="link press"
+          [href]="company.linkedin_url | externalUrl"
+          target="_blank"
+          rel="noopener"
+          >LinkedIn</a
+        >
+      }
+    </div>
+  }
+</div>

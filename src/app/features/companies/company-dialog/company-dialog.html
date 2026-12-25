@@ -1,0 +1,137 @@
+<div class="dialog-header">
+  <h2 mat-dialog-title>{{ isEdit ? 'Edit Company' : 'New Company' }}</h2>
+  <button type="button" mat-icon-button mat-dialog-close class="close-btn" aria-label="Close">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="form" class="edit-mode">
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Company name</mat-label>
+        <input matInput formControlName="name" />
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Technologies *</mat-label>
+        <mat-select formControlName="tech_ids" multiple>
+          @for (t of data.techs; track t.id) {
+            <mat-option [value]="t.id">{{ t.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>City *</mat-label>
+        <mat-select formControlName="city" (valueChange)="selectCity($event)">
+          @for (city of cities; track city) {
+            <mat-option [value]="city">{{ city }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Area</mat-label>
+        <mat-select formControlName="area">
+          <mat-option value="">None</mat-option>
+          @for (area of areas; track area) {
+            <mat-option [value]="area">{{ area }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Address</mat-label>
+      <input
+        matInput
+        formControlName="address"
+        placeholder="123 Street, Landmark..."
+        #addressInput
+        (input)="detectLocation(addressInput.value)"
+      />
+      <mat-icon matSuffix>place</mat-icon>
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Website *</mat-label>
+        <input matInput formControlName="website" placeholder="https://…" />
+        <mat-icon matSuffix>link</mat-icon>
+        <mat-error>Required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>LinkedIn URL</mat-label>
+        <input
+          matInput
+          formControlName="linkedin_url"
+          placeholder="https://linkedin.com/company/…"
+        />
+        <mat-icon matSuffix>link</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Notes</mat-label>
+      <textarea matInput formControlName="notes" rows="1" placeholder="Add any notes..."></textarea>
+      <mat-icon matSuffix>notes</mat-icon>
+    </mat-form-field>
+
+    <div class="hr-edit-section">
+      <div class="hr-header">
+        <span>HR Contacts</span>
+        <button mat-stroked-button type="button" (click)="addHr()">
+          <mat-icon>add</mat-icon> Add HR
+        </button>
+      </div>
+
+      <div>
+        @for (ctrl of hrs.controls; track ctrl) {
+          <div [formGroup]="ctrl" class="hr-edit-card">
+            <div class="hr-edit-grid">
+              <mat-form-field appearance="outline"
+                ><mat-label>Name</mat-label><input matInput formControlName="name" /><mat-error
+                  >Name is required</mat-error
+                ></mat-form-field
+              >
+              <mat-form-field appearance="outline"
+                ><mat-label>Email</mat-label><input matInput formControlName="email"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Phone</mat-label><input matInput formControlName="phone"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Role</mat-label><input matInput formControlName="role"
+              /></mat-form-field>
+              <mat-form-field appearance="outline" class="full-width"
+                ><mat-label>LinkedIn URL</mat-label>
+                <input matInput formControlName="linkedin_url" (input)="suggestHrName($index)"
+              /></mat-form-field>
+            </div>
+            <button
+              mat-icon-button
+              type="button"
+              class="remove-hr"
+              aria-label="Remove HR contact"
+              (click)="removeHr($index)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button type="button" mat-button mat-dialog-close>Cancel</button>
+  <button type="button" mat-flat-button (click)="save()">Save</button>
+</mat-dialog-actions>

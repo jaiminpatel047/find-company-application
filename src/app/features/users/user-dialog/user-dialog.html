@@ -1,0 +1,116 @@
+<div class="dialog-wrap">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="dialog-header-icon">
+      <mat-icon>person</mat-icon>
+    </div>
+    <div>
+      <h2 class="dialog-title">{{ isEdit ? 'Edit User' : 'Add New User' }}</h2>
+      <p class="dialog-subtitle">
+        {{ isEdit ? 'Update user information' : 'Fill in the details to create a new user' }}
+      </p>
+    </div>
+    <button
+      type="button"
+      mat-icon-button
+      class="close-btn"
+      aria-label="Close"
+      (click)="dialogRef.close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider />
+
+  <!-- Body -->
+  <div class="dialog-body">
+    <!-- Row: First name + Last name -->
+    <div class="field-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
+        <mat-label>First Name</mat-label>
+        <mat-icon matPrefix>badge</mat-icon>
+        <input matInput [(ngModel)]="firstName" placeholder="John" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
+        <mat-label>Last Name</mat-label>
+        <mat-icon matPrefix>badge</mat-icon>
+        <input matInput [(ngModel)]="lastName" placeholder="Doe" required />
+      </mat-form-field>
+    </div>
+
+    <!-- Email -->
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+      <mat-label>Email Address</mat-label>
+      <mat-icon matPrefix>email</mat-icon>
+      <input
+        matInput
+        type="email"
+        [(ngModel)]="email"
+        placeholder="john.doe@example.com"
+        required
+      />
+    </mat-form-field>
+
+    <!-- Address -->
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+      <mat-label>Address</mat-label>
+      <mat-icon matPrefix>home</mat-icon>
+      <input matInput [(ngModel)]="address" placeholder="123 Main St, City, Country" />
+    </mat-form-field>
+
+    <!-- LinkedIn URL -->
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+      <mat-label>LinkedIn Profile URL</mat-label>
+      <mat-icon matPrefix>link</mat-icon>
+      <input matInput [(ngModel)]="linkedinUrl" placeholder="https://linkedin.com/in/johndoe" />
+    </mat-form-field>
+
+    <!-- Password (only for new users) -->
+    @if (!isEdit) {
+      <div class="mb-16">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            [(ngModel)]="password"
+            placeholder="Enter password"
+            required
+            [readonly]="autoGenPassword()"
+          />
+        </mat-form-field>
+        <mat-checkbox
+          class="mt-8"
+          [checked]="autoGenPassword()"
+          (change)="toggleGeneratedPassword($event.checked)"
+        >
+          Auto-generate password
+        </mat-checkbox>
+      </div>
+    }
+
+    <!-- Role -->
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+      <mat-label>Role</mat-label>
+      <mat-icon matPrefix>admin_panel_settings</mat-icon>
+      <mat-select [(ngModel)]="role">
+        @for (r of roles; track r) {
+          <mat-option [value]="r">{{ r | titlecase }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-divider />
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <button type="button" mat-stroked-button (click)="dialogRef.close()">Cancel</button>
+    <button type="button" mat-flat-button [disabled]="!isValid()" (click)="save()">
+      <mat-icon>{{ isEdit ? 'save' : 'person_add' }}</mat-icon>
+      {{ isEdit ? 'Save Changes' : 'Add User' }}
+    </button>
+  </div>
+</div>
